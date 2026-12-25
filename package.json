@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "import:godot": "node scripts\\import-godot-data.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
