@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BATTLE_AUDIO, CARD_TOOLTIP_KEYWORDS, CARDS, TRAITS } from './data/catalog.generated'
 import { ENCOUNTERS, STARTING_DECK } from './data/reference'
 import { getModCards, getModEncounters, getModTrinkets, makeExampleMod } from './data/encounterMods'
@@ -959,7 +959,7 @@ function EnemyUnit({
   )
 }
 
-const SisterPortrait = lazy(() => import('./SisterPortrait'))
+const SISTER_PORTRAIT_ROOT = `${import.meta.env.BASE_URL}assets/game/characters/sister/`
 
 const BATTLE_WIDTH = 1920
 const BATTLE_HEIGHT = 1080
@@ -1461,9 +1461,10 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
         ))}
       </section>
 
-      <Suspense fallback={null}>
-        <SisterPortrait width={BATTLE_WIDTH} height={BATTLE_HEIGHT} />
-      </Suspense>
+      <picture>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={SISTER_PORTRAIT_ROOT + 'sister-idle-still.webp'} />
+        <img className="sister-portrait" src={SISTER_PORTRAIT_ROOT + 'sister-idle.webp'} alt="" draggable={false} />
+      </picture>
 
       <div className="battle-feedback" role="status" title={battle.log}>ターン {battle.turn}</div>
       <div className="mana-panel">

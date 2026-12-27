@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-修道女の立ち絵は、開発版と公開ビルドの両方で初期衣装の待機アニメーションを再生します。Spine アセットは `public/assets/game/characters/sister/spine4/` にあり、ビルド時に同じ相対パスでコピーされます。Google AI Studio へ取り込む場合も、`public` フォルダーを含めてください。ビルド環境から Godot プロジェクトにアクセスする必要はありません。
+修道女の立ち絵は、初期衣装の Spine 待機アニメーションをあらかじめ透過 WebP に書き出したものです。戦闘画面では 3 秒間のループを再生します。端末で視覚効果を減らす設定が有効な場合は静止画を表示します。Google AI Studio へ取り込む場合も、画像が入っている `public` フォルダーを含めてください。ビルドと再生に Spine ランタイムや Godot プロジェクトへのアクセスは不要です。
 
 Spine Runtimes の著作権表示とライセンスは、タイトル画面のリンクと [配布用ライセンス](public/licenses/Spine-Runtimes-LICENSE.txt) で確認できます。
 
