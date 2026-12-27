@@ -1,3 +1,12 @@
+@font-face {
+  font-family: "SiR Card";
+  src: url("/assets/game/font/sir-card.woff2") format("woff2"),
+       url("/assets/game/font/CEFFontsCJK-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   font-family: Inter, "Yu Gothic", "Hiragino Kaku Gothic ProN", system-ui, sans-serif;
   color: #e9e4da;

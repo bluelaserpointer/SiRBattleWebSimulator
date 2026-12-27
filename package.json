@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "import:godot": "node scripts\\import-godot-data.mjs",
+    "import:godot": "node scripts/import-godot-data.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@esotericsoftware/spine-webgl": "4.3.17",
+    "fflate": "^0.8.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

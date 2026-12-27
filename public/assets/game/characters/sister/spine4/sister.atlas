@@ -1,0 +1,602 @@
+sister.png
+size:4068,3780
+filter:Linear,Linear
+scale:0.25
+apprentice damaged/clothes back
+bounds:2778,2668,432,257
+rotate:90
+apprentice damaged/clothes lower/idle
+bounds:2289,2210,439,499
+rotate:90
+apprentice damaged/clothes upper
+bounds:3091,1254,250,248
+offsets:2,0,252,248
+apprentice outer/clothes outer arm left/bound
+bounds:967,2175,67,409
+apprentice outer/clothes outer arm left/idle
+bounds:667,587,132,385
+apprentice outer/clothes outer arm right/bound
+bounds:3455,2805,91,477
+rotate:90
+apprentice outer/clothes outer arm right/idle
+bounds:801,590,145,382
+offsets:0,0,145,384
+apprentice outer/clothes outer back
+bounds:2434,1588,518,620
+apprentice outer/clothes outer forearm left back/idle
+bounds:2256,2651,80,335
+apprentice outer/clothes outer forearm left/idle
+bounds:1290,2642,151,341
+rotate:90
+apprentice outer/clothes outer forearm right back/idle
+bounds:3089,819,47,316
+rotate:90
+apprentice outer/clothes outer forearm right/idle
+bounds:2076,2651,178,335
+apprentice outer/clothes outer/idle
+bounds:694,2639,594,1139
+offsets:0,0,594,1140
+apprentice/bowtie collar
+bounds:1872,3,143,88
+rotate:90
+apprentice/bowtie left
+bounds:1564,1155,31,127
+rotate:90
+apprentice/bowtie left ring
+bounds:2216,1116,41,80
+rotate:90
+apprentice/bowtie right
+bounds:2797,3102,56,127
+apprentice/bowtie right ring
+bounds:1347,1154,32,86
+rotate:90
+apprentice/bowtie tie
+bounds:1901,2888,43,42
+apprentice/clothes arm left/bound
+bounds:3347,1556,78,325
+offsets:0,6,78,331
+apprentice/clothes arm left/idle
+bounds:3959,3059,107,321
+apprentice/clothes arm right/bound
+bounds:2405,2657,92,329
+apprentice/clothes arm right/idle
+bounds:3348,2791,105,321
+offsets:0,1,105,322
+apprentice/clothes back
+bounds:2519,2661,438,257
+rotate:90
+apprentice/clothes forearm left back/idle
+bounds:1435,1154,32,74
+rotate:90
+apprentice/clothes forearm left/idle
+bounds:2954,1062,157,135
+rotate:90
+apprentice/clothes forearm right back/idle
+bounds:3895,2059,28,71
+apprentice/clothes forearm right/idle
+bounds:2178,6,202,140
+apprentice/clothes lower/idle
+bounds:1784,2202,444,503
+rotate:90
+apprentice/clothes upper
+bounds:2699,1338,253,248
+offsets:0,0,254,248
+apprentice/shoes
+bounds:2018,984,203,196
+rotate:90
+arm left/bound
+bounds:3964,3382,98,302
+offsets:0,19,98,321
+arm left/idle
+bounds:2204,2988,111,313
+offsets:0,0,111,314
+rotate:90
+arm right/bound
+bounds:3954,2743,112,314
+arm right/idle
+bounds:3347,2118,86,314
+offsets:15,2,101,316
+arm rope bondage/bound
+bounds:3003,17,301,157
+offsets:0,0,301,255
+rotate:90
+bit gag/mouth gag
+bounds:2616,511,176,64
+offsets:0,0,176,70
+rotate:90
+blindfold/blindfold
+bounds:3347,1883,233,82
+rotate:90
+blush
+bounds:3343,1070,199,72
+offsets:5,0,204,72
+rotate:90
+body
+bounds:2,2168,345,1610
+offsets:0,10,354,1620
+bodysuit/tight
+bounds:2,577,343,1589
+offsets:0,11,343,1600
+bondage-arm left overlay/arm rope bondage/on body
+bounds:3827,8,41,220
+rotate:90
+bondage-arm left overlay/shibari/on body
+bounds:3771,282,41,219
+bondage-arm right overlay/arm rope bondage/on body
+bounds:2616,689,66,234
+bondage-arm right overlay/shibari/on body
+bounds:3448,329,61,234
+bondage-body overlay/arm rope bondage/on body
+bounds:1962,4,214,142
+offsets:0,1,266,151
+bondage-body overlay/shibari/on body
+bounds:3829,66,213,233
+offsets:0,0,266,233
+rotate:90
+bondage-bra overlay/arm rope bondage/on bodysuit
+bounds:2954,1801,216,138
+offsets:0,0,219,143
+rotate:90
+bondage-bra overlay/arm rope bondage/on white bra
+bounds:449,8,213,12
+bondage-bra overlay/shibari/on bodysuit
+bounds:2960,2019,218,138
+offsets:0,0,219,143
+rotate:90
+bondage-bra overlay/shibari/on white bra
+bounds:664,8,213,12
+bondage-clothes arm left overlay/arm rope bondage/on apprentice
+bounds:3594,7,42,231
+offsets:1,0,43,231
+rotate:90
+bondage-clothes arm left overlay/arm rope bondage/on nun
+bounds:3190,507,50,256
+offsets:1,0,51,259
+rotate:90
+bondage-clothes arm left overlay/shibari/on apprentice
+bounds:3594,51,42,233
+rotate:90
+bondage-clothes arm left overlay/shibari/on nun
+bounds:694,2586,51,259
+rotate:90
+bondage-clothes arm right overlay/arm rope bondage/on apprentice
+bounds:3091,1063,67,245
+rotate:90
+bondage-clothes arm right overlay/arm rope bondage/on nun
+bounds:2616,1249,77,283
+bondage-clothes arm right overlay/shibari/on apprentice
+bounds:3091,1185,67,250
+rotate:90
+bondage-clothes arm right overlay/shibari/on nun
+bounds:3347,1271,77,283
+bondage-clothes outer arm left overlay/arm rope bondage/on apprentice outer
+bounds:3778,1518,28,285
+rotate:90
+bondage-clothes outer arm left overlay/shibari/on apprentice outer
+bounds:3777,1488,28,285
+rotate:90
+bondage-clothes outer arm right overlay/arm rope bondage/on apprentice outer
+bounds:955,2586,51,246
+offsets:0,0,51,247
+rotate:90
+bondage-clothes outer arm right overlay/shibari/on apprentice outer
+bounds:3091,1132,51,246
+offsets:0,0,51,247
+rotate:90
+bondage-clothes outer overlay/arm rope bondage/on apprentice outer
+bounds:3103,2192,242,235
+bondage-clothes outer overlay/shibari/on apprentice outer
+bounds:3100,1851,245,339
+bondage-clothes overlay/arm rope bondage/on apprentice
+bounds:3196,3114,231,139
+offsets:0,0,231,217
+bondage-clothes overlay/arm rope bondage/on apprentice damaged
+bounds:2382,7,232,139
+offsets:0,0,232,217
+bondage-clothes overlay/arm rope bondage/on nun
+bounds:2954,1221,227,135
+offsets:0,1,228,217
+rotate:90
+bondage-clothes overlay/arm rope bondage/on nun damaged
+bounds:2954,1450,227,135
+offsets:0,1,228,217
+rotate:90
+bondage-clothes overlay/shibari/on apprentice
+bounds:2952,320,237,236
+offsets:0,1,237,237
+rotate:90
+bondage-clothes overlay/shibari/on apprentice damaged
+bounds:1202,761,212,23
+rotate:90
+bondage-clothes overlay/shibari/on nun
+bounds:3548,95,233,221
+rotate:90
+bondage-clothes overlay/shibari/on nun damaged
+bounds:3829,281,233,220
+offsets:0,0,233,222
+bondage-torso overlay/arm rope bondage/on hishinawa
+bounds:3796,2263,160,137
+rotate:90
+bondage-torso overlay/shibari/on hishinawa
+bounds:3811,2425,188,139
+offsets:0,34,188,173
+rotate:90
+breast
+bounds:2952,559,232,116
+offsets:3,0,235,116
+rotate:90
+breast-body overlay
+bounds:1961,977,210,55
+offsets:0,4,210,59
+rotate:90
+brow
+bounds:1202,570,189,23
+rotate:90
+clothes-body overlay/apprentice damaged/on body
+bounds:1791,1533,320,667
+clothes-body overlay/apprentice/on body
+bounds:2962,12,306,39
+rotate:90
+clothes-tight overlay/apprentice damaged/on bodysuit
+bounds:2113,1533,319,667
+clothes-tight overlay/apprentice damaged/on white pantyhose
+bounds:3728,503,319,318
+clothes-tight overlay/apprentice damaged/on white pantyhose damaged
+bounds:3407,565,319,318
+clothes-tight overlay/apprentice/on bodysuit
+bounds:2574,1224,308,39
+rotate:90
+clothes-tight overlay/apprentice/on white pantyhose
+bounds:2685,10,308,39
+rotate:90
+clothes-tight overlay/apprentice/on white pantyhose damaged
+bounds:3089,778,308,39
+coif/coif whole
+bounds:2204,3101,528,677
+crotch rope/bound
+bounds:3777,1080,271,178
+crotch-body overlay/crotch rope/on body
+bounds:2684,525,266,223
+crotch-panty overlay/crotch rope/on white panty
+bounds:2270,1007,29,107
+offsets:13,72,42,179
+crotch-panty overlay/hishinawa/on white panty
+bounds:2270,1007,29,107
+offsets:13,72,42,179
+crotch-tight overlay/crotch rope/on bodysuit
+bounds:3786,1819,278,225
+offsets:0,0,278,226
+crotch-tight overlay/crotch rope/on white pantyhose
+bounds:2416,151,267,166
+crotch-tight overlay/crotch rope/on white pantyhose damaged
+bounds:2954,793,267,133
+offsets:0,1,267,134
+rotate:90
+crotch-tight overlay/hishinawa/on bodysuit
+bounds:1203,2176,270,461
+crotch-tight overlay/hishinawa/on white pantyhose
+bounds:3162,50,268,165
+rotate:90
+crotch-tight overlay/hishinawa/on white pantyhose damaged
+bounds:3952,2184,268,109
+rotate:90
+face
+bounds:3103,2429,247,242
+rotate:90
+flower
+bounds:2726,11,307,234
+offsets:10,30,340,287
+rotate:90
+hair back/hair back left
+bounds:2,4,172,571
+offsets:0,6,172,577
+hair back/hair back mid
+bounds:349,2172,412,616
+rotate:90
+hair back/hair back right
+bounds:3006,3234,122,544
+offsets:0,17,123,577
+hair back/hair back top
+bounds:3070,559,299,217
+hair front/coif/hat shadow
+bounds:2416,719,257,197
+rotate:90
+hair front/hair front 1
+bounds:3455,2689,114,370
+offsets:0,16,114,386
+rotate:90
+hair front/hair front 2
+bounds:3827,2615,125,188
+offsets:0,1,125,189
+hair front/hair front 3
+bounds:1834,2795,65,191
+hair front/hair front 4
+bounds:3338,879,67,189
+offsets:0,10,67,199
+hair front/hair front 5
+bounds:948,577,98,182
+offsets:0,1,98,183
+hair front/hair front 6
+bounds:3443,2518,169,366
+offsets:1,0,170,366
+rotate:90
+hair front/hair front 7
+bounds:1954,2650,120,336
+hair front/hair front 8
+bounds:3443,2429,87,366
+offsets:0,9,87,375
+rotate:90
+hair front/magician hat/hat shadow
+bounds:3954,2454,287,111
+rotate:90
+hair shadow
+bounds:3548,330,233,171
+offsets:128,85,436,256
+rotate:90
+hand/idle
+bounds:3435,2216,359,207
+offsets:2,0,361,207
+hand/lifted
+bounds:1048,601,162,146
+rotate:90
+hishinawa/bound
+bounds:2301,978,271,553
+offsets:0,8,271,566
+human breast hand/breast hand
+bounds:1791,1188,343,157
+offsets:0,0,343,175
+rotate:90
+human head/enemy head
+bounds:347,581,318,391
+human mouth hand/mouth gag
+bounds:2416,537,196,180
+offsets:0,0,196,181
+human shoulder hand/shoulder hand
+bounds:3227,3256,522,227
+offsets:0,1,522,230
+rotate:90
+human waist hand/waist hand
+bounds:3456,2898,496,290
+offsets:0,16,498,306
+inner/inner slime/inner
+bounds:3796,2132,137,129
+inner/rotor and slime/inner
+bounds:3935,2046,136,129
+rotate:90
+inner/rotor/inner
+bounds:2954,1679,137,120
+left eye closed
+bounds:1048,580,71,19
+left eye/left eye ball
+bounds:1247,1152,36,34
+left eye/left eye ball hightlight
+bounds:1009,2,7,9
+rotate:90
+left eye/left eye blank
+bounds:1511,1154,51,32
+offsets:1,0,53,34
+left eye/left eye lip
+bounds:252,3,63,17
+left eye/left eyelash +
+bounds:1202,211,74,22
+rotate:90
+left eye/left eyelash -
+bounds:1202,81,72,21
+offsets:1,0,73,21
+rotate:90
+left eye/left eyelash down
+bounds:1184,11,41,9
+left eye/left eyelash side
+bounds:1202,60,20,19
+left eye/left eyelash stroke
+bounds:879,8,28,12
+left eye/tear drop left
+bounds:409,5,15,12
+rotate:90
+leg shibari/bound
+bounds:3094,1504,345,251
+offsets:7,1,358,252
+rotate:90
+leg-body overlay/leg shibari/on body
+bounds:1950,1189,349,342
+leg-tight overlay/leg shibari/on bodysuit
+bounds:3435,1872,349,342
+leg-tight overlay/leg shibari/on white pantyhose
+bounds:3426,1184,349,342
+leg-tight overlay/leg shibari/on white pantyhose damaged
+bounds:3427,1528,349,342
+magician hat/hat
+bounds:1834,2988,790,368
+rotate:90
+magician hat/hat back
+bounds:921,975,790,174
+mouth 1
+bounds:976,2,31,6
+mouth 2
+bounds:945,2,29,5
+mouth 3
+bounds:909,2,34,5
+nun damaged/clothes inner/idle
+bounds:176,22,553,1024
+rotate:90
+nun damaged/clothes lower/idle
+bounds:1290,2795,542,983
+nun damaged/clothes upper
+bounds:2695,1044,257,292
+nun/belt left
+bounds:1475,2182,37,458
+offsets:2,0,39,458
+nun/belt left ring
+bounds:2216,1159,28,83
+offsets:0,0,29,83
+rotate:90
+nun/belt right
+bounds:3130,3255,95,523
+nun/belt right ring
+bounds:1901,2803,31,83
+offsets:0,4,31,87
+nun/belt ring
+bounds:3378,25,214,57
+nun/belt rope tie
+bounds:436,6,11,14
+nun/bowtie left
+bounds:1036,2176,42,110
+nun/bowtie left ring
+bounds:1901,2932,44,54
+nun/bowtie right
+bounds:1202,451,23,117
+nun/bowtie right ring
+bounds:2574,1123,31,61
+nun/bowtie ring
+bounds:3429,3161,93,25
+rotate:90
+nun/bowtie tie
+bounds:423,5,11,15
+nun/clothes arm left/bound
+bounds:2338,2651,65,335
+nun/clothes arm left/idle
+bounds:3417,1067,115,344
+rotate:90
+nun/clothes arm right/bound
+bounds:2616,925,75,322
+nun/clothes arm right/idle
+bounds:2855,3104,125,339
+rotate:90
+nun/clothes back
+bounds:1872,148,542,825
+nun/clothes forearm left back/idle
+bounds:2734,3102,61,127
+nun/clothes forearm left back/lifted
+bounds:3964,3686,100,92
+nun/clothes forearm left/idle
+bounds:3190,321,180,174
+rotate:90
+nun/clothes forearm left/lifted
+bounds:1633,2648,145,159
+rotate:90
+nun/clothes forearm right back/idle
+bounds:2216,985,52,129
+nun/clothes forearm right back/lifted
+bounds:3786,2058,72,107
+rotate:90
+nun/clothes forearm right/idle
+bounds:692,974,227,175
+nun/clothes forearm right/lifted
+bounds:2612,320,261,181
+nun/clothes inner/idle
+bounds:692,1151,553,1019
+nun/clothes lower/idle
+bounds:1247,1188,542,986
+nun/clothes lower/lifted
+bounds:1227,20,643,953
+nun/clothes upper
+bounds:2693,750,257,292
+nun/shawl
+bounds:1036,2288,296,165
+rotate:90
+nun/shoes
+bounds:1713,975,211,246
+rotate:90
+penis/penis1
+bounds:3777,1260,226,273
+offsets:0,1,226,274
+rotate:90
+penis/penis2
+bounds:948,765,251,208
+offsets:0,0,256,208
+right eye closed
+bounds:176,2,74,18
+right eye/right eye ball
+bounds:2574,1186,36,37
+rotate:90
+right eye/right eye blank
+bounds:1285,1153,60,33
+right eye/right eye highlight
+bounds:1020,2,7,9
+rotate:90
+right eye/right eye lip
+bounds:317,5,67,15
+right eye/right eyelash +
+bounds:1202,368,81,22
+offsets:2,0,84,22
+rotate:90
+right eye/right eyelash -
+bounds:1202,287,79,22
+offsets:0,1,79,23
+rotate:90
+right eye/right eyelash down
+bounds:909,9,45,11
+right eye/right eyelash side
+bounds:1202,39,19,20
+rotate:90
+right eye/right eyelash stroke
+bounds:386,5,21,15
+sex toy/sex toy
+bounds:2790,2211,26,70
+rotate:90
+shibari/bound
+bounds:3763,823,303,255
+offsets:6,0,310,261
+slime/slime mid/slime mid
+bounds:3778,1548,287,269
+slime/slime up/slime up
+bounds:3348,2434,93,261
+offsets:3,0,189,319
+sperm/breast sperm/breast sperm
+bounds:1794,2648,145,158
+rotate:90
+sperm/face sperm/face sperm
+bounds:3348,2697,96,92
+sperm/hair sperm/hair sperm
+bounds:1080,2178,108,118
+rotate:90
+spirit mouth hand/mouth gag
+bounds:3091,868,241,193
+spirit pussy hand/pusy hand
+bounds:2416,319,194,216
+spirit shoulder hand/shoulder hand
+bounds:2734,3231,547,270
+offsets:0,2,547,272
+rotate:90
+spirit waist hand/waist hand
+bounds:3456,3190,501,299
+offsets:0,0,501,300
+sweat
+bounds:956,10,10,20
+rotate:90
+sweat2
+bounds:1202,155,22,54
+tight-body overlay/white pantyhose damaged/on body
+bounds:3456,3491,287,506
+offsets:0,2,291,508
+rotate:90
+tight-body overlay/white pantyhose/on body
+bounds:2434,1534,263,52
+torso-body overlay/hishinawa/on body
+bounds:1514,2183,268,457
+offsets:0,1,270,458
+torso-bra overlay/hishinawa/on white bra
+bounds:978,11,204,9
+walking rope knots/walking rope knots
+bounds:2790,2239,311,427
+offsets:6,0,317,434
+walking rope/walking rope
+bounds:3037,2678,309,424
+offsets:8,0,317,434
+white bra/bra
+bounds:3329,84,235,217
+offsets:2,4,239,222
+rotate:90
+white bra/bra base
+bounds:3162,3,214,45
+offsets:3,0,217,74
+white panty/panty
+bounds:3407,885,322,180
+offsets:0,2,322,182
+white pantyhose damaged/tight
+bounds:347,974,343,1192
+white pantyhose/tight
+bounds:349,2586,343,1192
+white water
+bounds:2862,2212,25,96
+rotate:90
