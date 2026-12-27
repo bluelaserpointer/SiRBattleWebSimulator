@@ -184,8 +184,29 @@ const traitResources = await Promise.all(traitEntries.map(async (entry) => ({
   ...entry,
   text: await readFile(localGamePath(entry.path), 'utf8'),
 })))
-const translate = (key) => translations.get(key)?.ja?.trim() || key
-const traitNames = new Map(traitResources.map(({ id, text }) => [id, translate(scalar(text, '_trait_name', id))]))
+const translate = (key, locale = 'ja', fallback = key) =>
+  translations.get(key)?.[locale]?.trim() || translations.get(key)?.ja?.trim() || fallback
+const traitNames = new Map(traitResources.map(({ id, text }) => [id, scalar(text, '_trait_name', id)]))
+const localizations = (format) => Object.fromEntries(['zh', 'en'].map((locale) => [locale, format(locale)]))
+
+const referenceNames = Object.fromEntries([
+  'WAYWARD', 'MERCENARY', 'DEER', 'UNICORN_SPIRIT', 'WOLF', 'WOLVES', 'SNAKE',
+  'UNICORN', 'RIFLEBIRD', 'PANGOLIN', 'CRYSTAL_SPIRITS', 'BAT', 'FLYING_FISH',
+  'ROPEMAN', 'BANDANA_MEN', 'OLD_BANDANA_MAN', 'VINE', 'BEAR', 'GOAT', 'KEEPER',
+].map((key) => [key, localizations((locale) => translate(key, locale))]))
+const referenceTrinkets = Object.fromEntries(Object.entries({
+  blindfold: 'BLINDFOLD', coin_of_misfortune: 'COIN_OF_MISFORTUNE', rope_armor: 'ROPE_ARMOR',
+  slime_core: 'SLIMECORE', wolf_bracelet: 'WOLF_BRACELET',
+}).map(([id, key]) => [id, localizations((locale) => ({
+  name: translate(`TRINKET_NAME_${key}`, locale),
+  description: translate(`TRINKET_TOOLTIP_${key}`, locale),
+}))]))
+const missingCardNames = {
+  empower: { ja: '強化', zh: '强化', en: 'Empower' },
+  'empower+': { ja: '強化', zh: '强化', en: 'Empower' },
+  duality: { ja: '二面性', zh: '两面性', en: 'Duality' },
+  free_play: { ja: '自由行動', zh: '自由行动', en: 'Free Play' },
+}
 
 const cardTooltipKeywords = Object.fromEntries([
   ['chanting', 'CHANTING'],
@@ -196,9 +217,12 @@ const cardTooltipKeywords = Object.fromEntries([
   ['purge', 'PURGE'],
   ['selfDestruct', 'SELF_DESTRUCT'],
   ['swift', 'SWIFT'],
-].map(([id, key]) => [id, { name: translate(key), tooltip: translate(`TOOLTIP_${key}`) }]))
+].map(([id, key]) => [id, {
+  name: translate(key), tooltip: translate(`TOOLTIP_${key}`),
+  translations: localizations((locale) => ({ name: translate(key, locale), tooltip: translate(`TOOLTIP_${key}`, locale) })),
+}]))
 
-function formatCardDetail(text, scriptPath, scriptText, effect) {
+function formatCardDetail(text, scriptPath, scriptText, effect, locale = 'ja') {
   const detail = text.match(/^_detail = "((?:\\.|[^"\\])*)"/m)?.[1] ?? ''
   const lines = detail.replaceAll('\\n', '\n').split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
   const field = (name, fallback) => scalar(text, name, scalar(scriptText, `@export var ${name}`, scalar(scriptText, `var ${name}`, fallback)))
@@ -209,7 +233,8 @@ function formatCardDetail(text, scriptPath, scriptText, effect) {
   const amount = field('amount', effect.amount)
   const heal = field('is_percent', false) ? `${amount}%` : amount
   const traitId = field('trait_id', '')
-  const trait = `${Math.abs(field('trait_stacks', 1))} ${red(traitNames.get(traitId) ?? traitId)}`
+  const traitName = (id) => translate(traitNames.get(id) ?? id, locale)
+  const trait = `${Math.abs(field('trait_stacks', 1))} ${red(traitName(traitId))}`
   const logic = path.basename(scriptPath || '', '.gd')
   const argsByLogic = {
     attack_logic: [red(damage)],
@@ -219,7 +244,7 @@ function formatCardDetail(text, scriptPath, scriptText, effect) {
     thrust_attack_times_logic: [red(damage), field('times', 2), field('rate', 0)],
     attack_block_logic: [red(damage), blue(block)],
     attack_debuff_logic: [red(damage), trait],
-    exploit: [red(damage), red(traitNames.get(field('condition_trait', 'prostration')) ?? '脱力')],
+    exploit: [red(damage), red(traitName(field('condition_trait', 'prostration')))],
     low_blow: [red(damage), field('base_reduce_lust', 0)],
     double_edge: [red(damage), 1],
     block_logic: [blue(block)],
@@ -251,8 +276,10 @@ function formatCardDetail(text, scriptPath, scriptText, effect) {
   const args = argsByLogic[logic] ?? [effect.amount]
   let index = 0
   const textLines = lines.map((key) => key === 'CARD_DETAIL_BODY_SLAM'
-    ? '現在のブロック値に等しいダメージを与える。'
-    : key === 'CARD_DETAIL_IRON_ORE' ? '破損を解除\n鋭利を付与' : translate(key))
+    ? { ja: '現在のブロック値に等しいダメージを与える。', zh: '造成等同于当前护甲值的伤害。', en: 'Deal damage equal to your current Armor.' }[locale]
+    : key === 'CARD_DETAIL_IRON_ORE'
+      ? { ja: '破損を解除\n鋭利を付与', zh: '移除破损\n附加锋利', en: 'Remove Broken\nApply Sharp' }[locale]
+      : translate(key, locale))
   const effects = textLines.join('\n')
     .replace(/%%|%[sd]/g, (token) => token === '%%' ? '%' : String(args[index++] ?? token))
   const keywords = [
@@ -260,7 +287,7 @@ function formatCardDetail(text, scriptPath, scriptText, effect) {
     scalar(text, 'retain', false) && 'CARD_DETAIL_RETAIN',
     scalar(text, 'exhausts', false) && (scalar(text, 'persistent', false) ? 'CARD_DETAIL_PURGE' : 'CARD_DETAIL_EXHAUSTS'),
     scalar(text, 'self_destruct', false) && 'CARD_DETAIL_SELF_DESTRUCT',
-  ].filter(Boolean).map(translate)
+  ].filter(Boolean).map((key) => translate(key, locale))
   const sourceDetails = {
     duality: `山札の上から${field('cards_num', 3)}枚を確認し、1枚を手札に加える。`,
     free_play: '手札を1枚選ぶ。そのカードのコストをこのターン中0にする。',
@@ -320,7 +347,10 @@ for (const entry of cardEntries) {
   const forbid = (scalar(text, 'forbid', '').match(/\d+/g) ?? []).map((value) => cardTypeNames[Number(value)])
   const tooltipTraits = [...(text.match(/^trait_tooltip\s*=\s*\[([^\]]*)\]/m)?.[1] ?? '').matchAll(/&?"([^"]+)"/g)]
     .map((match) => match[1])
-  const nameKey = scalar(text, '_card_name', entry.id)
+  const nameKey = scalar(text, '_card_name', {
+    afterglow: 'CARD_NAME_AFTERGLOW', fish_soup: 'TRAIT_NAME_FISH_SOUP',
+  }[entry.id] ?? entry.id)
+  const cardName = (locale) => translate(nameKey, locale, missingCardNames[entry.id]?.[locale] ?? entry.id)
   const descriptionKey = scalar(text, '_description', '')
   const typeIndex = scalar(text, 'type', 0)
   const targetIndex = scalar(text, 'target', 0)
@@ -338,7 +368,7 @@ for (const entry of cardEntries) {
   cards.push({
     ...soundFields,
     id: entry.id,
-    name: translations.get(nameKey)?.ja?.trim() || entry.id,
+    name: cardName('ja'),
     type: cardTypeNames[typeIndex] || 'ACTION',
     cost: Number(scalar(text, 'base_cost', 0)),
     target: targetNames[targetIndex] || 'self',
@@ -347,6 +377,11 @@ for (const entry of cardEntries) {
     ...(persistent && { persistent: true }),
     ...(scalar(text, 'self_destruct', false) && { selfDestruct: true }),
     description: translations.get(descriptionKey)?.ja?.trim() || '',
+    translations: localizations((locale) => ({
+      name: cardName(locale),
+      detail: formatCardDetail(text, scriptPath, scriptText, effect, locale),
+      description: translate(descriptionKey, locale, ''),
+    })),
     icon: iconPath ? publicAssetPath(iconPath) : '',
     retain: scalar(text, 'retain', false),
     exhaust: scalar(text, 'exhausts', false),
@@ -387,6 +422,9 @@ for (const entry of traitResources) {
     id: entry.id,
     name: translations.get(nameKey)?.ja?.trim() || entry.id,
     tooltip: translations.get(tooltipKey)?.ja?.trim() || '',
+    translations: localizations((locale) => ({
+      name: translate(nameKey, locale, entry.id), tooltip: translate(tooltipKey, locale, ''),
+    })),
     type: Number(scalar(text, 'type', 4)),
     expirationType: Number(scalar(text, 'expiration_type', 0)),
     canExpire: scalar(text, 'can_expire', false),
@@ -518,7 +556,7 @@ const staticAssets = [
 ]
 await Promise.all([...new Set([...staticAssets, ...traitAtlases, ...Object.values(battleAudioPaths), ...cardAudioPaths])].map(copyAsset))
 
-const output = `// Generated by scripts/import-godot-data.mjs. Do not edit manually.\nimport type { CardDefinition, TraitDefinition } from '../game/types'\n\nexport const BATTLE_AUDIO = ${JSON.stringify(battleAudio, null, 2)}\n\nexport const CARD_TOOLTIP_KEYWORDS = ${JSON.stringify(cardTooltipKeywords, null, 2)}\n\nexport const TRAITS = ${JSON.stringify(traits, null, 2)} satisfies TraitDefinition[]\n\nexport const BATTLE_ONLY_CARDS = ${JSON.stringify(cards.filter((card) => card.battleOnly), null, 2)} satisfies CardDefinition[]\n\nexport const CARDS = ${JSON.stringify(cards.filter((card) => !card.battleOnly), null, 2)} satisfies CardDefinition[]\n\nexport const CARD_COUNT = CARDS.length\nexport const IMPLEMENTED_CARD_COUNT = CARDS.filter((card) => card.canPlay).length\n`
+const output = `// Generated by scripts/import-godot-data.mjs. Do not edit manually.\nimport type { CardDefinition, TraitDefinition } from '../game/types'\n\nexport const BATTLE_AUDIO = ${JSON.stringify(battleAudio, null, 2)}\n\nexport const CARD_TOOLTIP_KEYWORDS = ${JSON.stringify(cardTooltipKeywords, null, 2)}\n\nexport const TRAITS = ${JSON.stringify(traits, null, 2)} satisfies TraitDefinition[]\n\nexport const BATTLE_ONLY_CARDS = ${JSON.stringify(cards.filter((card) => card.battleOnly), null, 2)} satisfies CardDefinition[]\n\nexport const CARDS = ${JSON.stringify(cards.filter((card) => !card.battleOnly), null, 2)} satisfies CardDefinition[]\n\nexport const REFERENCE_NAMES = ${JSON.stringify(referenceNames, null, 2)}\n\nexport const REFERENCE_TRINKETS = ${JSON.stringify(referenceTrinkets, null, 2)}\n\nexport const CARD_COUNT = CARDS.length\nexport const IMPLEMENTED_CARD_COUNT = CARDS.filter((card) => card.canPlay).length\n`
 await mkdir(path.dirname(generatedFile), { recursive: true })
 await writeFile(generatedFile, output)
 console.log(`Imported ${cards.length} cards (${cards.filter((card) => card.canPlay && !card.battleOnly).length} playable) from ${sourceRoot}`)

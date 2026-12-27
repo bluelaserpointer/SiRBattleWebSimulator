@@ -1,6 +1,7 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { modImagePath, parseEncounterMod } from './encounterMods'
 import type { EncounterMod, InstalledMod } from './encounterMods'
+import { LocalizedError } from './localization'
 
 const FILE_LIMIT = 24 * 1024 * 1024
 const EXPANDED_LIMIT = 48 * 1024 * 1024
@@ -23,11 +24,11 @@ function imageMime(path: string, bytes: Uint8Array) {
   if ((ext === 'jpeg' || ext === 'jpg') && bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg'
   if (ext === 'webp' && strFromU8(bytes.subarray(0, 4)) === 'RIFF' &&
     strFromU8(bytes.subarray(8, 12)) === 'WEBP') return 'image/webp'
-  throw new Error(`画像ファイル「${path}」の形式が無効です。`)
+  throw new LocalizedError('画像ファイル「{path}」の形式が無効です。', { path })
 }
 
 export async function readModArchive(archive: Blob, enabled = false): Promise<InstalledMod> {
-  if (archive.size > FILE_LIMIT) throw new Error('ZIP ファイルは24 MiB以下にしてください。')
+  if (archive.size > FILE_LIMIT) throw new LocalizedError('ZIP ファイルは24 MiB以下にしてください。')
   const bytes = new Uint8Array(await archive.arrayBuffer())
   const names = new Set<string>()
   let expanded = 0
@@ -45,16 +46,16 @@ export async function readModArchive(archive: Blob, enabled = false): Promise<In
       },
     })
   } catch {
-    throw new Error(ZIP_ERROR)
+    throw new LocalizedError(ZIP_ERROR)
   }
-  if (!files['manifest.json'] || !JSON_FILES.slice(1).some((name) => files[name])) throw new Error(ZIP_ERROR)
+  if (!files['manifest.json'] || !JSON_FILES.slice(1).some((name) => files[name])) throw new LocalizedError(ZIP_ERROR)
   const metadata = JSON.parse(strFromU8(files['manifest.json']))
   const content = files['encounters.json'] ? JSON.parse(strFromU8(files['encounters.json'])) : undefined
   const cards = files['cards.json'] ? JSON.parse(strFromU8(files['cards.json'])) : undefined
   const trinkets = files['trinkets.json'] ? JSON.parse(strFromU8(files['trinkets.json'])) : undefined
   if ((files['encounters.json'] && (!Array.isArray(content?.enemies) || !Array.isArray(content?.encounters))) ||
     (files['cards.json'] && !Array.isArray(cards?.cards)) ||
-    (files['trinkets.json'] && !Array.isArray(trinkets?.trinkets))) throw new Error(ZIP_ERROR)
+    (files['trinkets.json'] && !Array.isArray(trinkets?.trinkets))) throw new LocalizedError(ZIP_ERROR)
   const pack = parseEncounterMod({
     formatVersion: metadata?.formatVersion, manifest: metadata,
     enemies: content?.enemies, encounters: content?.encounters, cards: cards?.cards, trinkets: trinkets?.trinkets,
@@ -63,7 +64,7 @@ export async function readModArchive(archive: Blob, enabled = false): Promise<In
   for (const path of imageSources(pack)) {
     if (!modImagePath.test(path)) continue
     const file = files[path]
-    if (!file) throw new Error(`ZIP 内に「${path}」がありません。`)
+    if (!file) throw new LocalizedError('ZIP 内に「{path}」がありません。', { path })
     images.set(path, `data:${imageMime(path, file)};base64,${btoa(strFromU8(file, true))}`)
   }
   return { pack, archive, images, enabled }
@@ -76,7 +77,7 @@ export async function createExampleArchive(pack: EncounterMod): Promise<Blob> {
   await Promise.all([...paths].map(async (source) => {
     const path = `assets/${source.split('/').pop()!.replaceAll(' ', '-')}`
     const response = await fetch(source)
-    if (!response.ok) throw new Error(`画像「${source}」を読み込めませんでした。`)
+    if (!response.ok) throw new LocalizedError('画像「{path}」を読み込めませんでした。', { path: source })
     const image = new Uint8Array(await response.arrayBuffer())
     imageMime(path, image)
     media[path] = image

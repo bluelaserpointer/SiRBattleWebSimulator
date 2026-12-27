@@ -272,6 +272,26 @@ Each trigger uses the same step arrays, conditions, and values as card and enemy
 
 After enabling the Mod, open **装飾品** and equip the trinket. It appears in the battle HUD and works with either built-in or Mod encounters. Disabling the Mod suspends the equipped trinket until re-enabled. Unregistering the Mod clears its saved equipment selection.
 
+## Add translations
+
+A single-language mod is valid. Keep the base text fields and optionally add a `translations` object to individual entries. Use `ja`, `zh` (Simplified Chinese), or `en`. The game falls back to each base field individually when its translation is absent.
+
+```json
+{
+  "id": "bell-guard",
+  "name": "Bell Guard",
+  "cost": 1,
+  "detail": "Gain 8 block.",
+  "effect": { "kind": "block", "amount": 8 },
+  "translations": {
+    "zh": { "name": "钟壳防御", "detail": "获得 8 护甲。" },
+    "ja": { "name": "鐘殻の構え" }
+  }
+}
+```
+
+Cards accept translated `name`, `detail`, and `description`. Manifest, encounter, and trinket entries accept `name` and `description`. Enemy entries accept `name`. IDs and combat rules are shared across languages.
+
 ## Validate before sharing
 
 1. Write UTF-8 JSON. Put the manifest and each content JSON directly at the ZIP root, alongside any `assets/`.

@@ -1,19 +1,21 @@
 import { BATTLE_AUDIO, TRAITS } from './catalog.generated'
-import type { CardDefinition, CardEffect, CardTarget, EncounterDefinition, EnemyAction, EnemyDefinition, ModTrinketDefinition } from '../game/types'
+import type { CardDefinition, CardEffect, CardTarget, EncounterDefinition, EnemyAction, EnemyDefinition, Locale, ModTrinketDefinition, Translations } from '../game/types'
+import { isLocale, localize, LocalizedError } from './localization'
 
+type NamedTranslations = { translations?: Translations<{ name: string; description: string }> }
 type EnemySlot = string | (Partial<Pick<EnemyDefinition, 'position' | 'layout' | 'initialActionIndex'>> & { enemy: string })
-type ModEnemy = Omit<EnemyDefinition, 'position' | 'layout' | 'initialActionIndex' | 'actions'> & {
+type ModEnemy = Omit<EnemyDefinition, 'position' | 'layout' | 'initialActionIndex' | 'actions'> & NamedTranslations & {
   actions: (Omit<EnemyAction, 'label'> & { label?: string })[]
 }
 type ModEncounter = Pick<EncounterDefinition, 'id' | 'name'> &
-  Partial<Pick<EncounterDefinition, 'description' | 'background'>> & { enemies: EnemySlot[] }
+  Partial<Pick<EncounterDefinition, 'description' | 'background'>> & NamedTranslations & { enemies: EnemySlot[] }
 type ModCard = Pick<CardDefinition, 'id' | 'name' | 'cost'> &
-  Partial<Pick<CardDefinition, 'detail' | 'description' | 'icon' | 'retain' | 'exhaust' | 'sound'>> & {
+  Partial<Pick<CardDefinition, 'detail' | 'description' | 'icon' | 'retain' | 'exhaust' | 'sound' | 'translations'>> & {
     type?: 'ACTION' | 'SKILL' | 'POWER'
     target?: CardTarget
     effect: CardEffect
   }
-type ModTrinket = Omit<ModTrinketDefinition, 'source'>
+type ModTrinket = Omit<ModTrinketDefinition, 'source'> & NamedTranslations
 
 const cardTargets = {
   damage: ['enemy'], 'damage-times': ['enemy'], 'damage-all': ['all'], block: ['self'],
@@ -30,7 +32,7 @@ const actionLabels: Record<EnemyAction['kind'], string> = {
 // Enemies are package-local and use the simulator's built-in traits.
 export type EncounterMod = {
   formatVersion: 2
-  manifest: { id: string; name: string; version?: string; author?: string; description?: string; requiresEngine?: string }
+  manifest: NamedTranslations & { id: string; name: string; version?: string; author?: string; description?: string; requiresEngine?: string }
   enemies: ModEnemy[]
   encounters: ModEncounter[]
   cards: ModCard[]
@@ -45,13 +47,26 @@ export const MOD_ENGINE_ID = 'sir-battle-web'
 const traits = new Set<string>(TRAITS.map(({ id }) => id))
 
 function check(condition: unknown, field: string): asserts condition {
-  if (!condition) throw new Error(`${field} が無効です。`)
+  if (!condition) throw new LocalizedError('無効な項目：{field}', { field })
 }
 
 const record = (value: unknown): Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
-const idValid = (value: unknown) => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value)
+const idValid = (value: unknown): value is string => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(value)
 const textValid = (value: unknown, max = 120) => typeof value === 'string' && value.trim().length > 0 && value.length <= max
+
+function validateTranslations(value: unknown, field: string, limits: Record<string, number>) {
+  if (value === undefined) return
+  const entries = record(value)
+  check(entries === value, field)
+  for (const [locale, translated] of Object.entries(entries)) {
+    const fields = record(translated)
+    check(isLocale(locale) && fields === translated, `${field}.${locale}`)
+    for (const [key, text] of Object.entries(fields)) {
+      check(Object.hasOwn(limits, key) && textValid(text, limits[key]), `${field}.${locale}.${key}`)
+    }
+  }
+}
 const numberIn = (value: unknown, min: number, max: number) =>
   typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
 const integerIn = (value: unknown, min: number, max: number) => Number.isInteger(value) && numberIn(value, min, max)
@@ -144,6 +159,7 @@ function parseModTrinkets(value: unknown): ModTrinket[] {
   return uniqueEntries(value, 'trinkets', 48).map((trinket) => {
     const field = `trinkets.${trinket.id}`
     check(textValid(trinket.name) && textValid(trinket.description, 600), `${field}.name / description`)
+    validateTranslations(trinket.translations, `${field}.translations`, { name: 120, description: 600 })
     check(trinket.icon === undefined || assetValid(trinket.icon), `${field}.icon`)
     const triggers = Object.entries(record(trinket.triggers))
     check(triggers.length, `${field}.triggers`)
@@ -160,6 +176,7 @@ function parseModCards(value: unknown): ModCard[] {
   return uniqueEntries(value, 'cards', 96).map((card) => {
     const field = `cards.${card.id}`
     check(textValid(card.name), `${field}.name`)
+    validateTranslations(card.translations, `${field}.translations`, { name: 120, detail: 600, description: 600 })
     check(integerIn(card.cost, 0, 99), `${field}.cost`)
     check(card.type === undefined || card.type === 'ACTION' || card.type === 'SKILL' || card.type === 'POWER', `${field}.type`)
     check(card.icon === undefined || assetValid(card.icon), `${field}.icon`)
@@ -199,13 +216,16 @@ function parseModCards(value: unknown): ModCard[] {
 
 export function parseEncounterMod(value: unknown): EncounterMod {
   const pack = record(value)
-  check(pack.formatVersion === 2, 'formatVersion (対応バージョン: 2)')
+  check(pack.formatVersion === 2, 'formatVersion (2)')
   const manifest = record(pack.manifest)
   check(idValid(manifest.id) && textValid(manifest.name), 'manifest.id / manifest.name')
+  validateTranslations(manifest.translations, 'manifest.translations', { name: 120, description: 1000 })
   if (manifest.requiresEngine !== undefined) {
     check(idValid(manifest.requiresEngine), 'manifest.requiresEngine')
     if (manifest.requiresEngine !== MOD_ENGINE_ID) {
-      throw new Error(`この Mod にはエンジン「${manifest.requiresEngine}」が必要です。現在のエンジン：「${MOD_ENGINE_ID}」。`)
+      throw new LocalizedError('この Mod にはエンジン「{required}」が必要です。現在のエンジン：「{current}」。', {
+        required: manifest.requiresEngine, current: MOD_ENGINE_ID,
+      })
     }
   }
   for (const [key, limit] of [['version', 40], ['author', 120], ['description', 1000]] as const) {
@@ -222,6 +242,7 @@ export function parseEncounterMod(value: unknown): EncounterMod {
   for (const enemy of enemies) {
     const field = `enemies.${enemy.id}`
     check(textValid(enemy.name) && integerIn(enemy.hp, 1, 9999) && integerIn(enemy.maxLust, 1, 9999), field)
+    validateTranslations(enemy.translations, `${field}.translations`, { name: 120 })
     check(assetValid(enemy.image), `${field}.image`)
     check(enemy.actionPattern === undefined || (typeof enemy.actionPattern === 'string' &&
       ['alternating', 'lust-weighted', 'deer'].includes(enemy.actionPattern)), `${field}.actionPattern`)
@@ -258,6 +279,7 @@ export function parseEncounterMod(value: unknown): EncounterMod {
   for (const encounter of encounters) {
     const field = `encounters.${encounter.id}`
     check(textValid(encounter.name), `${field}.name`)
+    validateTranslations(encounter.translations, `${field}.translations`, { name: 120, description: 600 })
     check(encounter.description === undefined || textValid(encounter.description, 600), `${field}.description`)
     check(encounter.background === undefined || assetValid(encounter.background), `${field}.background`)
     check(Array.isArray(encounter.enemies) && encounter.enemies.length > 0 && encounter.enemies.length <= 8, `${field}.enemies`)
@@ -283,36 +305,54 @@ export function parseEncounterMod(value: unknown): EncounterMod {
   return { formatVersion: 2, manifest, enemies, encounters, cards, trinkets } as EncounterMod
 }
 
-export function getModTrinkets(pack: EncounterMod, images: ReadonlyMap<string, string>): ModTrinketDefinition[] {
+export function getModTrinkets(pack: EncounterMod, images: ReadonlyMap<string, string>, locale: Locale = 'ja'): ModTrinketDefinition[] {
   return pack.trinkets.map((trinket) => ({
-    ...trinket,
+    ...localize<ModTrinket>(trinket, locale),
     id: `${pack.manifest.id}:${trinket.id}`,
-    source: pack.manifest.name,
+    source: localize<EncounterMod['manifest']>(pack.manifest, locale).name,
     icon: trinket.icon ? images.get(trinket.icon) ?? trinket.icon : undefined,
   }))
 }
 
-export function getModCards(pack: EncounterMod, images: ReadonlyMap<string, string>): CardDefinition[] {
+export function getModCards(pack: EncounterMod, images: ReadonlyMap<string, string>, locale: Locale = 'ja'): CardDefinition[] {
   return pack.cards.map((card) => {
     const { kind, amount, times, trait } = card.effect
     const target = card.target ?? cardTargets[kind as keyof typeof cardTargets][0]
-    const traitName = TRAITS.find(({ id }) => id === trait)?.name ?? trait
-    const details = {
+    const traitDefinition = TRAITS.find(({ id }) => id === trait)
+    const traitName = traitDefinition ? localize<{ name: string }>(traitDefinition, locale).name : trait
+    const details = locale === 'zh' ? {
+      damage: `造成 ${amount} 点伤害`, 'damage-times': `造成 ${times} 次 ${amount} 点伤害`,
+      'damage-all': `对所有敌人造成 ${amount} 点伤害`, block: `获得 ${amount} 点护甲`,
+      lust: `施加 ${amount} 点欲望`, 'lust-reduce': `减少 ${amount} 点欲望`,
+      heal: `回复 ${amount} 点生命`, trait: `施加 ${amount} 层${traitName}`, draw: `抽 ${amount} 张牌`,
+    } : locale === 'en' ? {
+      damage: `Deal ${amount} damage`, 'damage-times': `Deal ${amount} damage ${times} times`,
+      'damage-all': `Deal ${amount} damage to all enemies`, block: `Gain ${amount} Armor`,
+      lust: `Apply ${amount} Lust`, 'lust-reduce': `Reduce Lust by ${amount}`,
+      heal: `Restore ${amount} HP`, trait: `Apply ${amount} ${traitName}`, draw: `Draw ${amount} ${amount === 1 ? 'card' : 'cards'}`,
+    } : {
       damage: `${amount} ダメージを与える`, 'damage-times': `${amount} ダメージを ${times} 回与える`,
       'damage-all': `敵全体に ${amount} ダメージを与える`, block: `${amount} ブロックを得る`,
       lust: `${amount} 淫欲を与える`, 'lust-reduce': `淫欲を ${amount} 減らす`,
       heal: `HP を ${amount} 回復する`, trait: `${traitName} を ${amount} 付与する`, draw: `カードを ${amount} 枚引く`,
     }
-    const targetName = { self: '自分', enemy: '敵1体', all: '敵全体', everyone: '敵全体と自分' }[target]
+    const targetName = {
+      ja: { self: '自分', enemy: '敵1体', all: '敵全体', everyone: '敵全体と自分' },
+      zh: { self: '自身', enemy: '一名敌人', all: '所有敌人', everyone: '自身和所有敌人' },
+      en: { self: 'Self', enemy: 'One enemy', all: 'All enemies', everyone: 'Self and all enemies' },
+    }[locale][target]
     const detail = card.detail ?? [
-      ['lust', 'lust-reduce', 'trait'].includes(kind) ? `${targetName}：${details[kind as keyof typeof details]}` : details[kind as keyof typeof details],
-      card.retain ? '「保持」' : '', card.exhaust ? '「消費」' : '',
+      ['lust', 'lust-reduce', 'trait'].includes(kind)
+        ? `${targetName}${locale === 'en' ? ': ' : '：'}${details[kind as keyof typeof details]}`
+        : details[kind as keyof typeof details],
+      card.retain ? { ja: '「保持」', zh: '[保留]', en: '[Retain]' }[locale] : '',
+      card.exhaust ? { ja: '「消費」', zh: '[消耗]', en: '[Exhaust]' }[locale] : '',
     ].filter(Boolean).join('\n')
     return {
       ...card,
       effect: { ...card.effect, amount: card.effect.amount ?? 0 },
       id: `${pack.manifest.id}:${card.id}`,
-      source: pack.manifest.name,
+      source: localize<EncounterMod['manifest']>(pack.manifest, locale).name,
       type: card.type ?? (kind.startsWith('damage') ? 'ACTION' : 'SKILL'),
       target, detail,
       description: card.description ?? '',
@@ -324,10 +364,11 @@ export function getModCards(pack: EncounterMod, images: ReadonlyMap<string, stri
   })
 }
 
-export function getModEncounters(pack: EncounterMod, images: ReadonlyMap<string, string>): EncounterDefinition[] {
-  const { id: modId, name: source } = pack.manifest
+export function getModEncounters(pack: EncounterMod, images: ReadonlyMap<string, string>, locale: Locale = 'ja'): EncounterDefinition[] {
+  const { id: modId, name: source } = localize<EncounterMod['manifest']>(pack.manifest, locale)
   const enemies = new Map(pack.enemies.map((enemy) => [enemy.id, enemy]))
-  return pack.encounters.map(({ id, name, description = '', background = defaultBackground, enemies: slots }) => ({
+  return pack.encounters.map((encounter) => localize<ModEncounter>(encounter, locale))
+    .map(({ id, name, description = '', background = defaultBackground, enemies: slots }) => ({
     id: `${modId}:${id}`,
     chapter: 'Mod',
     source,
@@ -336,7 +377,7 @@ export function getModEncounters(pack: EncounterMod, images: ReadonlyMap<string,
     background: images.get(background) ?? background,
     enemies: slots.map((slot, index) => {
       const { enemy, position, layout, initialActionIndex } = typeof slot === 'string' ? { enemy: slot } : slot
-      const definition = enemies.get(enemy)!
+      const definition = localize<ModEnemy>(enemies.get(enemy)!, locale)
       const rows = slots.length > 4 ? 2 : 1
       const row = rows === 1 ? 0 : Math.floor(index / 4)
       const column = index % 4

@@ -4,10 +4,14 @@ import { ENCOUNTERS, STARTING_DECK } from './data/reference'
 import { getModCards, getModEncounters, getModTrinkets, makeExampleMod } from './data/encounterMods'
 import type { InstalledMod } from './data/encounterMods'
 import { createExampleArchive, loadMods, readModArchive, storeMods } from './data/modArchives'
-import { ORIGINAL_SOURCE, TRINKETS } from './data/trinkets'
+import { TRINKETS } from './data/trinkets'
 import { canPlayCard, chooseBattleCards, createBattle, endTurnSteps, getBattleCardDetail, getCardCost, getEnemyIntent, isDefeated, playCard } from './game/engine'
 import type { BattleState, CardChoice, CardDefinition, CardInstance, DamageHit, EncounterDefinition, EnemyState, ModTrinketDefinition, TrinketDefinition, TrinketId } from './game/types'
 import { useBattleSounds } from './game/useBattleSounds'
+import { LocaleContext, useLocale } from './locale'
+import { isLocale, locales, localize, LocalizedError } from './data/localization'
+import { localizeReferenceEncounter, localizeReferenceTrinket, referenceEnemyName } from './data/referenceLocalization'
+import type { Locale } from './game/types'
 import './App.css'
 
 type PileView = 'drawPile' | 'discardPile' | 'chanting'
@@ -73,14 +77,18 @@ function SourceFilter({ items, value, onChange }: {
   value: string
   onChange: (source: string) => void
 }) {
-  const sources = new Map(items.map((item) => [contentSourceKey(item), item.source ?? ORIGINAL_SOURCE]))
+  const { t } = useLocale()
+  const sources = new Map(items.map((item) => {
+    const key = contentSourceKey(item)
+    return [key, key === 'original' ? t('原作') : item.source ?? key]
+  }))
   const names = new Map<string, number>()
   for (const name of sources.values()) names.set(name, (names.get(name) ?? 0) + 1)
   return (
     <label className="source-filter">
-      <span>出典</span>
+      <span>{t('出典')}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">すべて</option>
+        <option value="">{t('すべて')}</option>
         {[...sources].map(([key, name]) => (
           <option key={key} value={key}>{(names.get(name) ?? 0) > 1 && key !== 'original' ? `${name} (${key.slice(4)})` : name}</option>
         ))}
@@ -91,6 +99,18 @@ function SourceFilter({ items, value, onChange }: {
 
 function App() {
   const [scene, setScene] = useState<Scene>('title')
+  const [locale, setLocale] = useState<Locale>(() => {
+    try {
+      const saved = localStorage.getItem('sir-sandbox-locale')
+      return isLocale(saved) ? saved : 'ja'
+    } catch {
+      return 'ja'
+    }
+  })
+  useEffect(() => {
+    document.documentElement.lang = locale === 'zh' ? 'zh-Hans' : locale
+    try { localStorage.setItem('sir-sandbox-locale', locale) } catch { /* Use the current session's selection. */ }
+  }, [locale])
   const [trinkets, setTrinkets] = useState<string[]>(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem('sir-sandbox-trinkets') ?? '[]')
@@ -115,13 +135,14 @@ function App() {
     return () => { cancelled = true }
   }, [])
   const encounters = useMemo(() => [
-    ...ENCOUNTERS, ...mods.filter(({ enabled }) => enabled).flatMap(({ pack, images }) => getModEncounters(pack, images)),
-  ], [mods])
+    ...ENCOUNTERS.map((entry) => localizeReferenceEncounter(entry, locale)),
+    ...mods.filter(({ enabled }) => enabled).flatMap(({ pack, images }) => getModEncounters(pack, images, locale)),
+  ], [mods, locale])
   const catalog = useMemo<CardDefinition[]>(() => [
-    ...CARDS, ...mods.filter(({ enabled }) => enabled).flatMap(({ pack, images }) => getModCards(pack, images)),
-  ], [mods])
+    ...CARDS, ...mods.filter(({ enabled }) => enabled).flatMap(({ pack, images }) => getModCards(pack, images, locale)),
+  ].map((card) => localize<CardDefinition>(card, locale)), [mods, locale])
   const modTrinketCatalog = useMemo(() => mods.filter(({ enabled }) => enabled)
-    .flatMap(({ pack, images }) => getModTrinkets(pack, images)), [mods])
+    .flatMap(({ pack, images }) => getModTrinkets(pack, images, locale)), [mods, locale])
   const equippedBuiltIns = TRINKETS.filter(({ id }) => trinkets.includes(id)).map(({ id }) => id)
   const equippedModTrinkets = trinkets.flatMap((id) => {
     const trinket = modTrinketCatalog.find((entry) => entry.id === id)
@@ -143,7 +164,7 @@ function App() {
       return ENCOUNTERS[0].id
     }
   })
-  const encounter = encounters.find((entry) => entry.id === encounterId) ?? ENCOUNTERS[0]
+  const encounter = encounters.find((entry) => entry.id === encounterId) ?? encounters[0]
   useEffect(() => {
     if (modStorage !== 'loading') localStorage.setItem('sir-sandbox-encounter', encounter.id)
   }, [encounter.id, modStorage])
@@ -165,70 +186,80 @@ function App() {
   const deck = useMemo(() => makeDeck(deckIds, playableById), [deckIds, playableById])
 
   return (
-    <main className="app-shell">
-      {scene === 'title' && <TitleScreen onNavigate={setScene} />}
-      {scene === 'deck' && <DeckScene deck={deck} ids={deckIds} catalog={catalog} setDeckIds={setDeckIds} onNavigate={setScene} />}
-      {scene === 'encounters' && (
-        <EncounterScene encounter={encounter} encounters={encounters} deckSize={deck.length} onSelect={setEncounterId} onNavigate={setScene} />
-      )}
-      {scene === 'mods' && <ModsScene mods={mods} storage={modStorage} onSave={async (next) => {
-        if (savingMods.current) throw new Error('Mod の保存中です。')
-        savingMods.current = true
-        try {
-          await storeMods(next)
-          setMods(next)
-          const remaining = new Set(next.map(({ pack }) => pack.manifest.id))
-          const removed = new Set(mods.map(({ pack }) => pack.manifest.id).filter((id) => !remaining.has(id)))
-          if (removed.size) {
-            const isAvailable = (id: string) => !id.includes(':') || !removed.has(id.split(':')[0])
-            setDeckIds((ids) => ids.filter(isAvailable))
-            setTrinkets((ids) => ids.filter(isAvailable))
+    <LocaleContext.Provider value={{ locale, setLocale }}>
+      <main className="app-shell">
+        {scene === 'title' && <TitleScreen onNavigate={setScene} />}
+        {scene === 'deck' && <DeckScene deck={deck} ids={deckIds} catalog={catalog} setDeckIds={setDeckIds} onNavigate={setScene} />}
+        {scene === 'encounters' && (
+          <EncounterScene encounter={encounter} encounters={encounters} deckSize={deck.length} onSelect={setEncounterId} onNavigate={setScene} />
+        )}
+        {scene === 'mods' && <ModsScene mods={mods} storage={modStorage} onSave={async (next) => {
+          if (savingMods.current) throw new Error('Mod の保存中です。')
+          savingMods.current = true
+          try {
+            await storeMods(next)
+            setMods(next)
+            const remaining = new Set(next.map(({ pack }) => pack.manifest.id))
+            const removed = new Set(mods.map(({ pack }) => pack.manifest.id).filter((id) => !remaining.has(id)))
+            if (removed.size) {
+              const isAvailable = (id: string) => !id.includes(':') || !removed.has(id.split(':')[0])
+              setDeckIds((ids) => ids.filter(isAvailable))
+              setTrinkets((ids) => ids.filter(isAvailable))
+            }
+          } finally {
+            savingMods.current = false
           }
-        } finally {
-          savingMods.current = false
-        }
-      }} onNavigate={setScene} />}
-      {scene === 'trinkets' && <TrinketScene catalog={[...TRINKETS, ...modTrinketCatalog]} enabled={trinkets} onChange={(next) => {
-        localStorage.setItem('sir-sandbox-trinkets', JSON.stringify(next))
-        setTrinkets(next)
-      }} onNavigate={setScene} />}
-      {scene === 'battle' && <BattleScene key={encounter.id} deck={deck} encounter={encounter}
-        trinkets={equippedBuiltIns} modTrinkets={equippedModTrinkets} onNavigate={setScene} />}
-    </main>
+        }} onNavigate={setScene} />}
+        {scene === 'trinkets' && <TrinketScene catalog={[...TRINKETS.map((item) => localizeReferenceTrinket(item, locale)), ...modTrinketCatalog]} enabled={trinkets} onChange={(next) => {
+          localStorage.setItem('sir-sandbox-trinkets', JSON.stringify(next))
+          setTrinkets(next)
+        }} onNavigate={setScene} />}
+        {scene === 'battle' && <BattleScene key={encounter.id} deck={deck} encounter={encounter}
+          trinkets={equippedBuiltIns} modTrinkets={equippedModTrinkets} onNavigate={setScene} />}
+      </main>
+    </LocaleContext.Provider>
   )
 }
 
 function TopNav({ scene, onNavigate }: { scene: Scene; onNavigate: (scene: Scene) => void }) {
+  const { locale, setLocale, t } = useLocale()
   return (
     <nav className="top-nav">
       <button className="brand" onClick={() => onNavigate('title')}>SiR Battle Lab</button>
       <div className="nav-links">
-        <button aria-current={scene === 'encounters' ? 'page' : undefined} onClick={() => onNavigate('encounters')}>遭遇</button>
-        <button aria-current={scene === 'deck' ? 'page' : undefined} onClick={() => onNavigate('deck')}>デッキ</button>
-        <button aria-current={scene === 'trinkets' ? 'page' : undefined} onClick={() => onNavigate('trinkets')}>装飾品</button>
+        <button aria-current={scene === 'encounters' ? 'page' : undefined} onClick={() => onNavigate('encounters')}>{t('遭遇')}</button>
+        <button aria-current={scene === 'deck' ? 'page' : undefined} onClick={() => onNavigate('deck')}>{t('デッキ')}</button>
+        <button aria-current={scene === 'trinkets' ? 'page' : undefined} onClick={() => onNavigate('trinkets')}>{t('装飾品')}</button>
         <button aria-current={scene === 'mods' ? 'page' : undefined} onClick={() => onNavigate('mods')}>Mod</button>
       </div>
+      <select className="locale-picker" aria-label={t('言語')} value={locale} onChange={(event) => {
+        const value = event.target.value
+        if (isLocale(value)) setLocale(value)
+      }}>
+        {Object.entries(locales).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+      </select>
     </nav>
   )
 }
 
 function TitleScreen({ onNavigate }: { onNavigate: (scene: Scene) => void }) {
+  const { t } = useLocale()
   return (
     <div className="title-screen">
       <TopNav scene="title" onNavigate={onNavigate} />
       <div className="title-grid">
         <section className="hero-copy">
-          <h1>戦闘実験室</h1>
-          <p>デッキを組み、原作の遭遇でカードの組み合わせや立ち回りを試す。</p>
+          <h1>{t('戦闘実験室')}</h1>
+          <p>{t('デッキを組み、原作の遭遇でカードの組み合わせや立ち回りを試す。')}</p>
           <div className="hero-actions">
-            <button className="primary" onClick={() => onNavigate('encounters')}>遭遇を選ぶ <b>→</b></button>
-            <button className="secondary" onClick={() => onNavigate('deck')}>デッキを編集</button>
+            <button className="primary" onClick={() => onNavigate('encounters')}>{t('遭遇を選ぶ')} <b>→</b></button>
+            <button className="secondary" onClick={() => onNavigate('deck')}>{t('デッキを編集')}</button>
           </div>
           <a className="spine-license-link" href={`${import.meta.env.BASE_URL}licenses/Spine-Runtimes-LICENSE.txt`} target="_blank" rel="noreferrer">
-            Spine Runtimes © Esoteric Software LLC · ライセンス
+            Spine Runtimes © Esoteric Software LLC · {t('ライセンス')}
           </a>
         </section>
-        <section className="title-art" aria-label="第1章参照戦闘">
+        <section className="title-art" aria-label={t('第1章参照戦闘')}>
           <div className="title-art-background" />
           <img className="title-enemy title-enemy-one" src="/assets/game/arts/enemy/wayward.png" alt="" />
           <img className="title-enemy title-enemy-two" src="/assets/game/arts/enemy/mercenary.png" alt="" />
@@ -264,20 +295,21 @@ function formatTraitTooltip(id: string, tooltip: string, stacks: number) {
   return tooltip.replace(/%%|%[sd]/g, (token) => token === '%%' ? '%' : String(value))
 }
 
-function getHandCardTooltips(card: CardDefinition) {
+function getHandCardTooltips(card: CardDefinition, locale: Locale) {
   const { chanting, astral, umbral, retain, exhausts, purge, selfDestruct, swift } = CARD_TOOLTIP_KEYWORDS
   const special = new Map(Object.entries({ chanting, astral, umbral }))
   const entries = (card.tooltipTraits ?? []).flatMap((id) => {
-    const entry = special.get(id) ?? traitById.get(id)
+    const source = special.get(id) ?? traitById.get(id)
+    const entry = source && localize<{ name: string; tooltip: string }>(source, locale)
     if (!entry?.tooltip) return []
     // The original card tooltip uses the trait resource, whose default stack count is one.
     const tooltip = formatTraitTooltip(id, entry.tooltip, 1)
     return [{ key: id, name: entry.name, tooltip }]
   })
-  if (card.retain) entries.push({ key: 'retain', ...retain })
-  if (card.exhaust) entries.push({ key: 'exhaust', ...(card.persistent ? purge : exhausts) })
-  if (card.selfDestruct) entries.push({ key: 'selfDestruct', ...selfDestruct })
-  if (card.swift) entries.push({ key: 'swift', ...swift })
+  if (card.retain) entries.push({ key: 'retain', ...localize(retain, locale) })
+  if (card.exhaust) entries.push({ key: 'exhaust', ...localize(card.persistent ? purge : exhausts, locale) })
+  if (card.selfDestruct) entries.push({ key: 'selfDestruct', ...localize(selfDestruct, locale) })
+  if (card.swift) entries.push({ key: 'swift', ...localize(swift, locale) })
   return entries
 }
 
@@ -309,23 +341,24 @@ function PileButton({ pile, count, onOpen, onHover }: {
   onOpen: (pile: PileView) => void
   onHover: () => void
 }) {
+  const { t } = useLocale()
   const details = PILE_DETAILS[pile]
   return (
     <button
       type="button"
       className={details.className}
-      aria-label={`${details.name} ${count}枚`}
+      aria-label={`${t(details.name)} ${t('{n}枚', { n: count })}`}
       aria-describedby={`pile-tooltip-${pile}`}
       aria-haspopup="dialog"
       onPointerEnter={onHover}
       onClick={() => onOpen(pile)}
     >
       <img src={details.image} alt="" />
-      {pile === 'chanting' && <span className="chanting-label">{details.name}</span>}
+      {pile === 'chanting' && <span className="chanting-label">{t(details.name)}</span>}
       <span className="pile-count">{count}</span>
       <span className="pile-tooltip" role="tooltip" id={`pile-tooltip-${pile}`}>
-        <strong>{details.name}</strong>
-        {details.tooltip}
+        <strong>{t(details.name)}</strong>
+        {t(details.tooltip)}
       </span>
     </button>
   )
@@ -337,6 +370,7 @@ function PileInspector({ active, piles, onChange, onClose }: {
   onChange: (pile: PileView) => void
   onClose: () => void
 }) {
+  const { t } = useLocale()
   const [selectedIndex, setSelectedIndex] = useState(0)
   const dialogRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -376,10 +410,10 @@ function PileInspector({ active, piles, onChange, onClose }: {
         }}
       >
         <header className="pile-inspector-header">
-          <h2 id="pile-inspector-title">カードの確認</h2>
-          <button ref={closeRef} type="button" className="pile-close" aria-label="閉じる" onClick={onClose}>×</button>
+          <h2 id="pile-inspector-title">{t('カードの確認')}</h2>
+          <button ref={closeRef} type="button" className="pile-close" aria-label={t('閉じる')} onClick={onClose}>×</button>
         </header>
-        <div className="pile-switcher" role="group" aria-label="表示するカード">
+        <div className="pile-switcher" role="group" aria-label={t('表示するカード')}>
           {PILE_VIEWS.map((pile) => (
             <button
               key={pile}
@@ -392,7 +426,7 @@ function PileInspector({ active, piles, onChange, onClose }: {
               }}
             >
               <img src={PILE_DETAILS[pile].image} alt="" />
-              <span>{PILE_DETAILS[pile].name}</span>
+              <span>{t(PILE_DETAILS[pile].name)}</span>
               <b>{piles[pile].length}</b>
             </button>
           ))}
@@ -400,7 +434,7 @@ function PileInspector({ active, piles, onChange, onClose }: {
         <div className="pile-inspector-body">
           {card ? (
             <>
-              <div className="pile-gallery" key={active} aria-label={PILE_DETAILS[active].name}>
+              <div className="pile-gallery" key={active} aria-label={t(PILE_DETAILS[active].name)}>
                 {cards.map((item, index) => (
                   <button
                     key={`${item.id}-${index}`}
@@ -413,7 +447,7 @@ function PileInspector({ active, piles, onChange, onClose }: {
                   </button>
                 ))}
               </div>
-              <aside className="pile-card-detail" aria-label="カード詳細">
+              <aside className="pile-card-detail" aria-label={t('カード詳細')}>
                 <div className="pile-preview"><CardVisual card={card} /></div>
                 <h3>{card.name}</h3>
                 <p><CardEffectText text={card.detail || card.description} /></p>
@@ -425,7 +459,7 @@ function PileInspector({ active, piles, onChange, onClose }: {
           ) : (
             <div className="pile-empty">
               <img src={PILE_DETAILS[active].image} alt="" />
-              <p>{active === 'chanting' ? '詠唱中のカードはありません。' : 'カードがありません。'}</p>
+              <p>{t(active === 'chanting' ? '詠唱中のカードはありません。' : 'カードがありません。')}</p>
             </div>
           )}
         </div>
@@ -447,6 +481,7 @@ function DeckScene({
   setDeckIds: (update: (ids: string[]) => string[]) => void
   onNavigate: (scene: Scene) => void
 }) {
+  const { t } = useLocale()
   const [tab, setTab] = useState<'current' | 'catalog'>('current')
   const [search, setSearch] = useState('')
   const [source, setSource] = useState('')
@@ -462,7 +497,7 @@ function DeckScene({
   }
   const words = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
   const catalogResults = catalog.filter((card) => {
-    const haystack = [card.name, card.id, card.source ?? ORIGINAL_SOURCE,
+    const haystack = [card.name, card.id, card.source ?? t('原作'),
       (card.detail || card.description).replace(/\[\/?color[^\]]*\]/gi, ''), card.description].join(' ').toLowerCase()
     return matchesSource(card, source) && (!type || card.type === type) &&
       (!cost || (card.canPlay && String(card.cost) === cost)) &&
@@ -485,59 +520,59 @@ function DeckScene({
       <TopNav scene="deck" onNavigate={onNavigate} />
       <div className="deck-workspace">
         <header className="deck-heading">
-          <h1>デッキ編集</h1>
-          <button className="primary" disabled={!deck.length} onClick={() => onNavigate('encounters')}>遭遇を選ぶ</button>
+          <h1>{t('デッキ編集')}</h1>
+          <button className="primary" disabled={!deck.length} onClick={() => onNavigate('encounters')}>{t('遭遇を選ぶ')}</button>
         </header>
-        <div className="deck-tabs" role="group" aria-label="デッキ編集の表示">
+        <div className="deck-tabs" role="group" aria-label={t('デッキ編集の表示')}>
           <button type="button" aria-pressed={tab === 'current'} onClick={() => setTab('current')}>
-            現在のデッキ <span className="deck-size" aria-live="polite">{deck.length}枚</span>
+            {t('現在のデッキ')} <span className="deck-size" aria-live="polite">{t('{n}枚', { n: deck.length })}</span>
           </button>
-          <button type="button" aria-pressed={tab === 'catalog'} onClick={() => setTab('catalog')}>カード図鑑</button>
+          <button type="button" aria-pressed={tab === 'catalog'} onClick={() => setTab('catalog')}>{t('カード図鑑')}</button>
         </div>
         {tab === 'catalog' ? (
           <div className="deck-controls">
-            <div className="deck-filters" role="group" aria-label="カードの絞り込み">
+            <div className="deck-filters" role="group" aria-label={t('カードの絞り込み')}>
               <input
                 className="search-input"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="カード名・効果で検索"
-                aria-label="カード名・効果で検索"
+                placeholder={t('カード名・効果で検索')}
+                aria-label={t('カード名・効果で検索')}
               />
               <SourceFilter items={catalog} value={source} onChange={setSource} />
               <label className="source-filter">
-                <span>種類</span>
+                <span>{t('種類')}</span>
                 <select value={type} onChange={(event) => setType(event.target.value)}>
-                  <option value="">すべて</option>
+                  <option value="">{t('すべて')}</option>
                   {[...types].map((entry) => <option key={entry}>{entry}</option>)}
                 </select>
               </label>
               <label className="source-filter">
-                <span>コスト</span>
+                <span>{t('コスト')}</span>
                 <select value={cost} onChange={(event) => setCost(event.target.value)}>
-                  <option value="">すべて</option>
+                  <option value="">{t('すべて')}</option>
                   {costs.map((entry) => <option key={entry}>{entry}</option>)}
                 </select>
               </label>
               <label className="deck-playable">
                 <input type="checkbox" checked={playableOnly} onChange={(event) => setPlayableOnly(event.target.checked)} />
-                戦闘で使用できるカードのみ
+                {t('戦闘で使用できるカードのみ')}
               </label>
             </div>
-            <span className="deck-filter-count" role="status">{cards.length}枚表示</span>
+            <span className="deck-filter-count" role="status">{t('{n}枚表示', { n: cards.length })}</span>
           </div>
         ) : (
           <div className="deck-controls deck-current-controls">
-            <span className="deck-filter-count">{deckEntries.size}種類</span>
-            {deck.length < ids.length && <span className="deck-filter-count">無効な Mod のカード {ids.length - deck.length} 枚</span>}
-            <button className="text-button" onClick={() => setDeckIds(() => STARTING_DECK)}>初期デッキへ戻す</button>
+            <span className="deck-filter-count">{t('{n}種類', { n: deckEntries.size })}</span>
+            {deck.length < ids.length && <span className="deck-filter-count">{t('無効な Mod のカード {n} 枚', { n: ids.length - deck.length })}</span>}
+            <button className="text-button" onClick={() => setDeckIds(() => STARTING_DECK)}>{t('初期デッキへ戻す')}</button>
           </div>
         )}
-        <section className="deck-card-gallery" key={tab} aria-label={tab === 'catalog' ? 'カード図鑑' : '現在のデッキ'}>
-          {!cards.length && (tab === 'catalog' ? <p className="filter-empty">一致するカードはありません。</p> : (
+        <section className="deck-card-gallery" key={tab} aria-label={tab === 'catalog' ? t('カード図鑑') : t('現在のデッキ')}>
+          {!cards.length && (tab === 'catalog' ? <p className="filter-empty">{t('一致するカードはありません。')}</p> : (
             <div className="deck-empty">
-              <p>デッキにカードがありません。</p>
-              <button className="secondary" onClick={() => setTab('catalog')}>カード図鑑を開く</button>
+              <p>{t('デッキにカードがありません。')}</p>
+              <button className="secondary" onClick={() => setTab('catalog')}>{t('カード図鑑を開く')}</button>
             </div>
           ))}
           {cards.map((card) => {
@@ -545,11 +580,11 @@ function DeckScene({
             return (
               <article className="deck-gallery-card" key={card.id}>
                 <CardVisual card={card} showDescription />
-                <small className="deck-gallery-source" title={card.source ?? ORIGINAL_SOURCE}>{card.source ?? ORIGINAL_SOURCE}</small>
+                <small className="deck-gallery-source" title={card.source ?? t('原作')}>{card.source ?? t('原作')}</small>
                 <div className="deck-quantity">
-                  <button className="secondary" aria-label={`${card.name}を1枚外す`} disabled={!count} onClick={() => changeCount(card.id, -1)}>−</button>
-                  <span aria-label={`デッキに${count}枚`}>{count}枚</span>
-                  <button className="secondary" aria-label={`${card.name}を1枚追加`} disabled={!card.canPlay} onClick={() => changeCount(card.id, 1)}>＋</button>
+                  <button className="secondary" aria-label={t('{name}を1枚外す', { name: card.name })} disabled={!count} onClick={() => changeCount(card.id, -1)}>−</button>
+                  <span aria-label={t('デッキに{n}枚', { n: count })}>{t('{n}枚', { n: count })}</span>
+                  <button className="secondary" aria-label={t('{name}を1枚追加', { name: card.name })} disabled={!card.canPlay} onClick={() => changeCount(card.id, 1)}>＋</button>
                 </div>
               </article>
             )
@@ -566,6 +601,7 @@ function TrinketScene({ catalog, enabled, onChange, onNavigate }: {
   onChange: (ids: string[]) => void
   onNavigate: (scene: Scene) => void
 }) {
+  const { t } = useLocale()
   const [error, setError] = useState('')
   const [source, setSource] = useState('')
   const trinkets = catalog.filter((item) => matchesSource(item, source))
@@ -574,32 +610,32 @@ function TrinketScene({ catalog, enabled, onChange, onNavigate }: {
       <TopNav scene="trinkets" onNavigate={onNavigate} />
       <section className="mod-workspace" aria-labelledby="trinket-title">
         <header className="encounter-heading">
-          <h1 id="trinket-title">装飾品</h1>
-          <button className="secondary" onClick={() => onNavigate('encounters')}>遭遇を選ぶ</button>
+          <h1 id="trinket-title">{t('装飾品')}</h1>
+          <button className="secondary" onClick={() => onNavigate('encounters')}>{t('遭遇を選ぶ')}</button>
         </header>
         <SourceFilter items={catalog} value={source} onChange={setSource} />
         {error && <p role="status">{error}</p>}
-        {!trinkets.length && <p className="filter-empty">一致する装飾品はありません。</p>}
+        {!trinkets.length && <p className="filter-empty">{t('一致する装飾品はありません。')}</p>}
         <ul className="mod-list">
           {trinkets.map(({ id, name, description, source, icon }) => (
             <li key={id}>
               {icon ? <img className="trinket-icon" src={icon} alt="" /> : <span className="trinket-icon trinket-placeholder" aria-hidden="true">◇</span>}
               <div>
                 <strong>{name}</strong>
-                <small>{source}</small>
+                <small>{source === '原作' && !id.includes(':') ? t('原作') : source}</small>
                 <p>{description}</p>
               </div>
               <label>
-                <input type="checkbox" checked={enabled.includes(id)} aria-label={`${name}を装備する`}
+                <input type="checkbox" checked={enabled.includes(id)} aria-label={t('{name}を装備する', { name })}
                   onChange={(event) => {
                     try {
                       onChange(event.currentTarget.checked ? [...enabled, id] : enabled.filter((entry) => entry !== id))
                       setError('')
                     } catch {
-                      setError('装備を保存できませんでした。')
+                      setError(t('装備を保存できませんでした。'))
                     }
                   }} />
-                装備
+                {t('装備')}
               </label>
             </li>
           ))}
@@ -624,6 +660,7 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
   onSave: (mods: InstalledMod[]) => Promise<void>
   onNavigate: (scene: Scene) => void
 }) {
+  const { t, locale } = useLocale()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
   const [downloading, setDownloading] = useState(false)
@@ -637,7 +674,7 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
       setMessage(success)
       return true
     } catch {
-      setMessage('ブラウザーに保存できませんでした。')
+      setMessage(t('ブラウザーに保存できませんでした。'))
       return false
     } finally {
       setBusy(false)
@@ -649,11 +686,12 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
     try {
       const mod = await readModArchive(file)
       const { pack } = mod
-      if (mods.some((mod) => mod.pack.manifest.id === pack.manifest.id)) throw new Error(`ID「${pack.manifest.id}」は登録済みです。`)
-      await save([...mods, mod], `「${pack.manifest.name}」を登録しました。`)
+      if (mods.some((mod) => mod.pack.manifest.id === pack.manifest.id)) throw new Error(t('ID「{id}」は登録済みです。', { id: pack.manifest.id }))
+      await save([...mods, mod], t('「{name}」を登録しました。', { name: localize<typeof pack.manifest>(pack.manifest, locale).name }))
     } catch (error) {
-      setMessage(error instanceof SyntaxError ? 'JSONファイルを読み込めませんでした。' :
-        error instanceof Error ? error.message : 'Modを読み込めませんでした。')
+      setMessage(error instanceof LocalizedError ? t(error.template, error.values) :
+        error instanceof SyntaxError ? t('JSONファイルを読み込めませんでした。') :
+        error instanceof Error ? error.message : t('Modを読み込めませんでした。'))
     } finally {
       setBusy(false)
     }
@@ -665,7 +703,7 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
       const pack = makeExampleMod(ENCOUNTERS.filter(({ id }) => id === 'chapter1-battle-12' || id === 'chapter1-battle-13'))
       downloadMod(await createExampleArchive(pack), pack.manifest.id)
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'サンプルを作成できませんでした。')
+      setMessage(error instanceof LocalizedError ? t(error.template, error.values) : t('サンプルを作成できませんでした。'))
     } finally {
       setDownloading(false)
     }
@@ -676,8 +714,8 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
       <TopNav scene="mods" onNavigate={onNavigate} />
       <section className="mod-workspace" aria-labelledby="mod-title">
         <header className="encounter-heading">
-          <h1 id="mod-title">Mod 管理</h1>
-          <button className="secondary" onClick={() => onNavigate('encounters')}>遭遇を選ぶ</button>
+          <h1 id="mod-title">{t('Mod 管理')}</h1>
+          <button className="secondary" onClick={() => onNavigate('encounters')}>{t('遭遇を選ぶ')}</button>
         </header>
         <div className="mod-toolbar">
           <input ref={inputRef} type="file" accept=".zip,application/zip" hidden onChange={(event) => {
@@ -685,56 +723,59 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
             event.currentTarget.value = ''
             if (file) void importMod(file)
           }} />
-          <button className="primary" disabled={busy || storage !== 'ready'} onClick={() => inputRef.current?.click()}>Mod を読み込む</button>
-          <button className="secondary" disabled={downloading} onClick={() => void downloadExample()}>サンプルを保存</button>
+          <button className="primary" disabled={busy || storage !== 'ready'} onClick={() => inputRef.current?.click()}>{t('Mod を読み込む')}</button>
+          <button className="secondary" disabled={downloading} onClick={() => void downloadExample()}>{t('サンプルを保存')}</button>
         </div>
         <p className="mod-status" role="status">
-          {storage === 'error' ? 'ブラウザーの Mod データを読み込めませんでした。' : storage === 'loading' ? 'Mod を読み込み中…' : message}
+          {storage === 'error' ? t('ブラウザーの Mod データを読み込めませんでした。') : storage === 'loading' ? t('Mod を読み込み中…') : message}
         </p>
-        {storage === 'ready' && mods.length === 0 && <p>登録された Mod はありません。</p>}
+        {storage === 'ready' && mods.length === 0 && <p>{t('登録された Mod はありません。')}</p>}
         <ul className="mod-list">
-          {mods.map(({ pack, archive, enabled }) => (
-            <li key={pack.manifest.id}>
-              <div>
-                <strong>{pack.manifest.name}</strong>
-                <small>{[pack.manifest.id, pack.manifest.version, pack.manifest.author].filter(Boolean).join(' · ')}</small>
-                {pack.manifest.requiresEngine && <small>対応エンジン · {pack.manifest.requiresEngine}</small>}
-                <small>{[
-                  pack.encounters.length ? `${pack.encounters.length}遭遇・${pack.enemies.length}種類の敵` : '',
-                  pack.cards.length ? `${pack.cards.length}枚のカード` : '',
-                  pack.trinkets.length ? `${pack.trinkets.length}種類の装飾品` : '',
-                ].filter(Boolean).join('・')}</small>
-                {pack.manifest.description && <p>{pack.manifest.description}</p>}
-              </div>
-              {removeId === pack.manifest.id ? (
-                <span className="mod-row-actions">
-                  <span>この Mod の登録を解除しますか？</span>
-                  <button className="secondary" onClick={() => setRemoveId(null)}>キャンセル</button>
-                  <button className="secondary mod-remove" disabled={busy} onClick={async () => {
-                    const removed = await save(mods.filter((mod) => mod.pack.manifest.id !== pack.manifest.id),
-                      `「${pack.manifest.name}」の登録を解除しました。`)
-                    if (removed) setRemoveId(null)
-                  }}>登録を解除</button>
-                </span>
-              ) : (
-                <span className="mod-row-actions">
-                  <button className="secondary mod-toggle" role="switch" aria-checked={enabled} disabled={busy}
-                    aria-label={`${pack.manifest.name}を有効にする`}
-                    onClick={() => save(
-                      mods.map((mod) => mod.pack.manifest.id === pack.manifest.id ? { ...mod, enabled: !enabled } : mod),
-                      enabled ? 'Mod を無効にしました。' : 'Mod を有効にしました。',
-                    )}>
-                    <span className="mod-toggle-mark" aria-hidden="true" />
-                    {enabled ? '有効' : '無効'}
-                  </button>
-                  <button className="secondary" onClick={() => downloadMod(archive, pack.manifest.id)}>書き出す</button>
-                  <button className="text-button mod-remove" disabled={busy} onClick={() => setRemoveId(pack.manifest.id)}>
-                    登録を解除
-                  </button>
-                </span>
-              )}
-            </li>
-          ))}
+          {mods.map(({ pack, archive, enabled }) => {
+            const manifest = localize<typeof pack.manifest>(pack.manifest, locale)
+            return (
+              <li key={pack.manifest.id}>
+                <div>
+                  <strong>{manifest.name}</strong>
+                  <small>{[pack.manifest.id, pack.manifest.version, pack.manifest.author].filter(Boolean).join(' · ')}</small>
+                  {pack.manifest.requiresEngine && <small>{t('対応エンジン')} · {pack.manifest.requiresEngine}</small>}
+                  <small>{[
+                    pack.encounters.length ? t('{n}遭遇・{m}種類の敵', { n: pack.encounters.length, m: pack.enemies.length }) : '',
+                    pack.cards.length ? t('{n}枚のカード', { n: pack.cards.length }) : '',
+                    pack.trinkets.length ? t('{n}種類の装飾品', { n: pack.trinkets.length }) : '',
+                  ].filter(Boolean).join(' · ')}</small>
+                  {manifest.description && <p>{manifest.description}</p>}
+                </div>
+                {removeId === pack.manifest.id ? (
+                  <span className="mod-row-actions">
+                    <span>{t('この Mod の登録を解除しますか？')}</span>
+                    <button className="secondary" onClick={() => setRemoveId(null)}>{t('キャンセル')}</button>
+                    <button className="secondary mod-remove" disabled={busy} onClick={async () => {
+                      const removed = await save(mods.filter((mod) => mod.pack.manifest.id !== pack.manifest.id),
+                        t('「{name}」の登録を解除しました。', { name: manifest.name }))
+                      if (removed) setRemoveId(null)
+                    }}>{t('登録を解除')}</button>
+                  </span>
+                ) : (
+                  <span className="mod-row-actions">
+                    <button className="secondary mod-toggle" role="switch" aria-checked={enabled} disabled={busy}
+                      aria-label={t('{name}を有効にする', { name: manifest.name })}
+                      onClick={() => save(
+                        mods.map((mod) => mod.pack.manifest.id === pack.manifest.id ? { ...mod, enabled: !enabled } : mod),
+                        t(enabled ? 'Mod を無効にしました。' : 'Mod を有効にしました。'),
+                      )}>
+                      <span className="mod-toggle-mark" aria-hidden="true" />
+                      {t(enabled ? '有効' : '無効')}
+                    </button>
+                    <button className="secondary" onClick={() => downloadMod(archive, pack.manifest.id)}>{t('書き出す')}</button>
+                    <button className="text-button mod-remove" disabled={busy} onClick={() => setRemoveId(pack.manifest.id)}>
+                      {t('登録を解除')}
+                    </button>
+                  </span>
+                )}
+              </li>
+            )
+          })}
         </ul>
       </section>
     </div>
@@ -748,11 +789,12 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
   onSelect: (id: string) => void
   onNavigate: (scene: Scene) => void
 }) {
+  const { t } = useLocale()
   const [search, setSearch] = useState('')
   const [source, setSource] = useState('')
   const query = search.trim().toLowerCase()
   const results = encounters.filter((entry) =>
-    matchesSource(entry, source) && [entry.name, entry.chapter, entry.source ?? ORIGINAL_SOURCE, ...entry.enemies.map((enemy) => enemy.name)].some((value) =>
+    matchesSource(entry, source) && [entry.name, entry.chapter, entry.source ?? t('原作'), ...entry.enemies.map((enemy) => enemy.name)].some((value) =>
       value.toLowerCase().includes(query),
     ),
   )
@@ -763,27 +805,27 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
       <TopNav scene="encounters" onNavigate={onNavigate} />
       <div className="encounter-workspace">
         <header className="encounter-heading">
-          <h1>遭遇を選択</h1>
+          <h1>{t('遭遇を選択')}</h1>
           <button className="secondary loadout-link" onClick={() => onNavigate('deck')}>
-            デッキ編集 <span>{deckSize}枚</span>
+            {t('デッキ編集')} <span>{t('{n}枚', { n: deckSize })}</span>
           </button>
         </header>
         <div className="encounter-layout">
-          <section className="encounter-list-panel" aria-label="遭遇一覧">
-            <div className="encounter-filters" role="group" aria-label="遭遇の絞り込み">
+          <section className="encounter-list-panel" aria-label={t('遭遇一覧')}>
+            <div className="encounter-filters" role="group" aria-label={t('遭遇の絞り込み')}>
               <label className="encounter-search">
                 <span aria-hidden="true">⌕</span>
                 <input
                   className="search-input"
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
-                  placeholder="遭遇名・敵名で検索"
-                  aria-label="遭遇名・敵名で検索"
+                  placeholder={t('遭遇名・敵名で検索')}
+                  aria-label={t('遭遇名・敵名で検索')}
                 />
               </label>
               <SourceFilter items={encounters} value={source} onChange={setSource} />
             </div>
-            <p className="encounter-list-count" role="status">{results.length}件</p>
+            <p className="encounter-list-count" role="status">{t('{n}件', { n: results.length })}</p>
             <ul className="encounter-list">
               {results.map((entry) => (
                 <li key={entry.id}>
@@ -791,7 +833,7 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
                     <span className="encounter-row-text">
                       <small>{entry.chapter}</small>
                       <strong title={entry.name}>{entry.name}</strong>
-                      <small title={entry.source ?? ORIGINAL_SOURCE}>{entry.source ?? ORIGINAL_SOURCE}</small>
+                      <small title={entry.source ?? t('原作')}>{entry.source ?? t('原作')}</small>
                     </span>
                     <span className="encounter-mini-roster">
                       {entry.enemies.map((enemy, index) => (
@@ -808,7 +850,7 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
                 </li>
               ))}
             </ul>
-            {!results.length && <p className="encounter-empty">一致する遭遇はありません。</p>}
+            {!results.length && <p className="encounter-empty">{t('一致する遭遇はありません。')}</p>}
           </section>
 
           {encounter ? <section key={encounter.id} className="encounter-detail" aria-labelledby="encounter-name">
@@ -817,13 +859,13 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
                 {encounter.enemies.map((enemy, index) => <img src={enemy.image} key={`${enemy.id}-${index}`} alt="" />)}
               </div>
               <div className="encounter-art-title">
-                <p>{encounter.chapter} · {encounter.source ?? ORIGINAL_SOURCE}</p>
+                <p>{encounter.chapter} · {encounter.source ?? t('原作')}</p>
                 <h2 id="encounter-name">{encounter.name}</h2>
               </div>
             </div>
             <div className="encounter-detail-body">
               {encounter.description && <p className="encounter-description">{encounter.description}</p>}
-              <h3>敵の編成</h3>
+              <h3>{t('敵の編成')}</h3>
               <ul className="encounter-roster">
                 {encounter.enemies.map((enemy, index) => (
                   <li key={`${enemy.id}-${index}`}>
@@ -835,15 +877,15 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
               </ul>
             </div>
             <footer className="encounter-actions">
-              <span>{deckSize ? `現在のデッキ · ${deckSize}枚` : 'デッキにカードを追加してください。'}</span>
+              <span>{deckSize ? `${t('現在のデッキ')} · ${t('{n}枚', { n: deckSize })}` : t('デッキにカードを追加してください。')}</span>
               <button className="primary" disabled={!deckSize} onClick={() => {
                 onSelect(encounter.id)
                 onNavigate('battle')
               }}>
-                戦闘を開始 <b>→</b>
+                {t('戦闘を開始')} <b>→</b>
               </button>
             </footer>
-          </section> : <section className="encounter-detail encounter-detail-empty" aria-label="遭遇の詳細" />}
+          </section> : <section className="encounter-detail encounter-detail-empty" aria-label={t('遭遇の詳細')} />}
         </div>
       </div>
     </div>
@@ -851,7 +893,9 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
 }
 
 function TraitBadge({ id, stacks }: { id: string; stacks: number }) {
-  const trait = traitById.get(id)
+  const { locale } = useLocale()
+  const source = traitById.get(id)
+  const trait = source && localize<typeof source>(source, locale)
   const name = trait?.name ?? id
   return (
     <div className="trait-badge" tabIndex={0} aria-label={`${name} ${stacks}`}>
@@ -907,6 +951,8 @@ function EnemyUnit({
   showIntent: boolean
   acting?: boolean
 }) {
+  const { locale, t } = useLocale()
+  const name = referenceEnemyName(enemy, locale)
   const layout = enemy.layout
   const flight = enemy.actionPattern === 'riflebird' ? Math.min(2, enemy.traits.soar ?? 0) : 0
   const defeated = isDefeated(enemy) || enemy.lust >= enemy.maxLust
@@ -929,7 +975,7 @@ function EnemyUnit({
       data-enemy-id={enemy.instanceId}
       aria-hidden={defeated || undefined}
     >
-      {showIntent && <div className={`intent intent-${intent.kind}`} aria-label={intent.label}>
+      {showIntent && <div className={`intent intent-${intent.kind}`} aria-label={t(intent.label)}>
         <span className="intent-icon" style={{ backgroundPosition:
           intent.kind !== 'stun' && intent.intentIcon ? intent.intentIcon :
           intent.kind === 'damage' && intent.selfBlock ? '-80px -80px' :
@@ -938,9 +984,9 @@ function EnemyUnit({
         {intent.kind !== 'stun' && intent.kind !== 'escape' && intent.kind !== 'buff' && intent.kind !== 'rules' &&
           !(intent.kind === 'lust' && intent.pureLust) && <b>{intent.value}{intent.kind === 'damage' && (intent.hits ?? 1) > 1 ? ` ×${intent.hits}` : ''}</b>}
       </div>}
-      <img className={`enemy-sprite${layout?.fitSprite ? ' enemy-sprite-fit' : ''}`} src={enemy.image} alt={enemy.name} draggable={false} />
+      <img className={`enemy-sprite${layout?.fitSprite ? ' enemy-sprite-fit' : ''}`} src={enemy.image} alt={name} draggable={false} />
       <div className="enemy-stats">
-        <strong>{enemy.name}</strong>
+        <strong>{name}</strong>
         <div className="enemy-lust-ring">
           <img className="enemy-lust-progress" src="/assets/game/arts/ui/enemy_lust_progress.png" alt="" style={{ clipPath: `inset(${100 - enemy.lust / enemy.maxLust * 100}% 0 0 0)` }} />
           <img className="enemy-lust-top" src="/assets/game/arts/ui/enemy_lust_top.png" alt="" />
@@ -1013,9 +1059,10 @@ function BattleCardChoice({ choice, onConfirm }: {
   choice: CardChoice
   onConfirm: (ids: string[]) => void
 }) {
+  const { t } = useLocale()
   const [selected, setSelected] = useState<string[]>([])
-  const title = choice.kind === 'discard' ? '捨てるカードを選択'
-    : choice.kind === 'free' ? 'コストを0にするカードを選択' : '手札に加えるカードを選択'
+  const title = t(choice.kind === 'discard' ? '捨てるカードを選択'
+    : choice.kind === 'free' ? 'コストを0にするカードを選択' : '手札に加えるカードを選択')
 
   return (
     <div className="pile-overlay">
@@ -1040,7 +1087,7 @@ function BattleCardChoice({ choice, onConfirm }: {
       >
         <header>
           <h2 id="battle-card-choice-title">{title}</h2>
-          <span>{selected.length} / {choice.count} 枚</span>
+          <span>{selected.length} / {choice.count}</span>
         </header>
         <div className="pile-gallery">
           {choice.candidates.map((card, index) => {
@@ -1062,7 +1109,7 @@ function BattleCardChoice({ choice, onConfirm }: {
             )
           })}
         </div>
-        <button className="primary" disabled={selected.length !== choice.count} onClick={() => onConfirm(selected)}>確定</button>
+        <button className="primary" disabled={selected.length !== choice.count} onClick={() => onConfirm(selected)}>{t('確定')}</button>
       </section>
     </div>
   )
@@ -1075,7 +1122,8 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
   modTrinkets: ModTrinketDefinition[]
   onNavigate: (scene: Scene) => void
 }) {
-  const [battle, setBattle] = useState<BattleState>(() => createBattle(deck, encounter, Math.random, trinkets, modTrinkets))
+  const { locale, t } = useLocale()
+  const [battle, setBattle] = useState<BattleState>(() => createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale))
   const [pileView, setPileView] = useState<PileView | null>(null)
   const [dragging, setDragging] = useState<CardDrag | null>(null)
   const dragRef = useRef<CardDrag | null>(null)
@@ -1377,7 +1425,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
     presentedDraws.current.clear()
     dialogueCursor.current = 0
     setReadDialogue(0)
-    setBattle(createBattle(deck, encounter, Math.random, trinkets, modTrinkets))
+    setBattle(createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale))
   }
 
   const piles = {
@@ -1404,7 +1452,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
       }}
     >
       <div className="battle-content" inert={dialogueOpen}>
-      <button className="battle-back" onClick={() => onNavigate('encounters')}>‹ 遭遇</button>
+      <button className="battle-back" onClick={() => onNavigate('encounters')}>{t('‹ 遭遇')}</button>
       <div className="battle-background" style={{ backgroundImage: `url("${encounter.background}")` }} />
       <header className="battle-header">
         <div className="player-stats">
@@ -1419,16 +1467,17 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
             <img className="lust-top" src="/assets/game/arts/ui/character_lust_top.png" alt="" />
             <b>{battle.player.lust}</b>
           </div>
-          <span className="outfit-integrity" title="衣装の完全度">{ROMAN_NUMERALS[battle.player.integrity]}</span>
-          <span className="outfit-lust-state" title="淫欲状態">{ROMAN_NUMERALS[3 - battle.player.integrity]}</span>
+          <span className="outfit-integrity" title={t('衣装の完全度')}>{ROMAN_NUMERALS[battle.player.integrity]}</span>
+          <span className="outfit-lust-state" title={t('淫欲状態')}>{ROMAN_NUMERALS[3 - battle.player.integrity]}</span>
           {battle.player.block > 0 && <div className="block-value"><img src="/assets/game/arts/ui/icon/icon_block.png" alt="" />{battle.player.block}</div>}
           <div className="player-traits">
             {Object.entries(battle.player.traits).map(([id, stacks]) => <TraitBadge key={id} id={id} stacks={stacks} />)}
           </div>
           {battle.trinkets?.length ? (
-            <ul className="battle-trinkets" aria-label="装備中の装飾品">
+            <ul className="battle-trinkets" aria-label={t('装備中の装飾品')}>
               {battle.trinkets.map((id) => {
-                const trinket = [...TRINKETS, ...modTrinkets].find((entry) => entry.id === id)
+                const trinket = TRINKETS.map((item) => localizeReferenceTrinket(item, locale)).find((entry) => entry.id === id)
+                  ?? modTrinkets.find((entry) => entry.id === id)
                 if (!trinket) return null
                 return (
                   <li className="battle-trinket" key={id}>
@@ -1466,7 +1515,11 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
         <img className="sister-portrait" src={SISTER_PORTRAIT_ROOT + 'sister-idle.webp'} alt="" draggable={false} />
       </picture>
 
-      <div className="battle-feedback" role="status" title={battle.log}>ターン {battle.turn}</div>
+      <div className="battle-feedback" role="status" title={
+        battle.log.kind === 'played' ? t('{name} を使用した。', { name: battle.log.name })
+          : battle.log.kind === 'turn' ? t('ターン{n}。敵の行動が完了した。', { n: battle.log.turn })
+            : t('戦闘開始。')
+      }>{t('ターン {n}', { n: battle.turn })}</div>
       <div className="mana-panel">
         <img className="mana-backplate" src="/assets/game/arts/ui/button_end_turn_panel_2.png" alt="" />
         <img className="mana-left" src="/assets/game/arts/ui/mana_panel_left.png" alt="" />
@@ -1477,24 +1530,24 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
             key={battle.player.polarity}
             className={`polarity-readout ${battle.player.polarity === 1 ? 'astral' : 'umbral'}`}
             role="img"
-            aria-label={`${battle.player.polarity === 1 ? 'Astral' : 'Umbral'} ${battle.player.polarityStacks}`}
+            aria-label={`${localize<{ name: string }>(battle.player.polarity === 1 ? CARD_TOOLTIP_KEYWORDS.astral : CARD_TOOLTIP_KEYWORDS.umbral, locale).name} ${battle.player.polarityStacks}`}
           >
             <ManaDigit value={battle.player.polarityStacks} />
           </span>
         )}
       </div>
       {castingCard && (
-        <div key={castingCard.id} className="chant-resolution" aria-label={`詠唱成功：${castingCard.card.name}`}>
+        <div key={castingCard.id} className="chant-resolution" aria-label={t('詠唱成功：{name}', { name: castingCard.card.name })}>
           <CardVisual card={castingCard.card} />
         </div>
       )}
       {PILE_VIEWS.map((pile) => (
         <PileButton key={pile} pile={pile} count={piles[pile].length} onOpen={openPile} onHover={hoverButton} />
       ))}
-      <section className={`hand ${dragging ? 'hand-dragging' : ''}`} aria-label="手札">
+      <section className={`hand ${dragging ? 'hand-dragging' : ''}`} aria-label={t('手札')}>
         {battle.hand.map((card, index) => {
           const offset = index - (battle.hand.length - 1) / 2
-          const tooltips = getHandCardTooltips(card)
+          const tooltips = getHandCardTooltips(card, locale)
           const tooltipId = tooltips.length ? `hand-card-tooltip-${card.uid}` : undefined
           return (
             <button
@@ -1565,8 +1618,8 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
           onPointerEnter={() => { if (!resolving && !dragging) hoverButton() }}
           onClick={resolveTurn}
           disabled={battle.status !== 'active' || resolving || Boolean(dragging) || Boolean(battle.choice)}
-          aria-label="ターン終了"
-          title="ターン終了"
+          aria-label={t('ターン終了')}
+          title={t('ターン終了')}
         />
       </div>
 
@@ -1590,9 +1643,9 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
       {battle.status !== 'active' && !castingCard && (
         <div className={`battle-over ${cardExits.length || damageNumbers.length ? 'card-settling' : ''}`}>
           <span>{battle.status.toUpperCase()}</span>
-          <h2>{battle.status === 'victory' ? '戦闘に勝利した' : battle.status === 'escape' ? '相手が撤退した' : '戦闘不能になった'}</h2>
-          <p>この結果をもとに、カード・敵AI・遭遇構成を調整できます。</p>
-          <div><button className="secondary" onClick={reset}>もう一度</button><button className="primary" onClick={() => onNavigate('deck')}>デッキを調整</button></div>
+          <h2>{t(battle.status === 'victory' ? '戦闘に勝利した' : battle.status === 'escape' ? '相手が撤退した' : '戦闘不能になった')}</h2>
+          <p>{t('この結果をもとに、カード・敵AI・遭遇構成を調整できます。')}</p>
+          <div><button className="secondary" onClick={reset}>{t('もう一度')}</button><button className="primary" onClick={() => onNavigate('deck')}>{t('デッキを調整')}</button></div>
         </div>
       )}
       </div>
@@ -1606,7 +1659,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
             }
           }}>
           <button ref={dialogueButton} className="battle-dialogue-panel" type="button"
-            aria-label="次の台詞へ" onClick={() => closeDialogueLine(dialogue.id)}>
+            aria-label={t('次の台詞へ')} onClick={() => closeDialogueLine(dialogue.id)}>
             <span className="battle-dialogue-speaker" id="battle-dialogue-speaker">{dialogue.speaker}</span>
             <span className="battle-dialogue-text" id="battle-dialogue-text" aria-live="polite">{dialogue.text}</span>
             <span className="battle-dialogue-next" aria-hidden="true" />

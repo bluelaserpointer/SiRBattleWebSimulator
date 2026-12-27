@@ -40,6 +40,23 @@
   white-space: nowrap;
 }
 .nav-links button[aria-current="page"], .nav-links button:hover { color: #f4e9d3; border-color: #c7a873; }
+.locale-picker {
+  min-width: 0;
+  max-width: 100px;
+  border: 1px solid #514a3e;
+  background: #171a16;
+  color: #e4d6bb;
+  padding: 5px;
+  font: inherit;
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .locale-picker { max-width: 69px; padding: 3px; }
+  .top-nav .nav-links { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+}
+html[lang="zh-Hans"] .card-visual :is(h4, p) {
+  font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+}
 .title-grid {
   min-height: calc(100dvh - 66px);
   display: grid;

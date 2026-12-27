@@ -1,4 +1,6 @@
 import { BATTLE_ONLY_CARDS, CARDS } from '../data/catalog.generated'
+import { localize } from '../data/localization'
+import type { Locale } from './types'
 import { runRules } from './modRules'
 import type { RuleStep } from './modRules'
 import type {
@@ -97,10 +99,10 @@ function getChantAmount(card: CardDefinition, player: BattlePlayer) {
 export function getBattleCardDetail(card: CardDefinition, state: BattleState) {
   if (card.effect.kind !== 'chant' || card.effect.chantEffect === 'trait') return card.detail
   const amount = getChantAmount(card, state.player)
-  if (card.effect.chantEffect === 'damage-all') return card.detail.replace(/\d+(?=ダメージ)/, String(amount))
+  if (card.effect.chantEffect === 'damage-all') return card.detail.replace(/\d+(?=\s*(?:ダメージ|伤害|damage))/i, String(amount))
   const immediate = card.effect.immediateBlock
   let hasImmediateBlock = false
-  return card.detail.replace(/\d+(?=\s*ブロック)/g, () => {
+  return card.detail.replace(/\d+(?=\s*(?:ブロック|护甲|block))/gi, () => {
     if (immediate === undefined || hasImmediateBlock) return String(amount)
     hasImmediateBlock = true
     return String(modifyBlock(immediate, state.player.traits))
@@ -112,13 +114,13 @@ export const canPlayCard = (card: CardInstance, state: BattleState) =>
   && !state.hand.some((item) => item.forbid?.includes(card.type))
   && state.player.mana >= getCardCost(card, state)
 
-function makeRopeVariants(previousId: number, variants: number[]): CardInstance[] {
-  const rope: CardDefinition = CARDS.find(({ id }) => id === 'rope')!
+function makeRopeVariants(previousId: number, variants: number[], locale: Locale): CardInstance[] {
+  const rope = localize<CardDefinition>(CARDS.find(({ id }) => id === 'rope')!, locale)
   return variants.map((variant, index) => {
     const card = { ...rope, uid: `enemy-card-${previousId + index + 1}` }
     if (variant === 0) return { ...card, cost: 2 }
-    if (variant === 1) return { ...card, retain: true, detail: `${card.detail}\n「保持」` }
-    return { ...card, selfDestruct: true, canPlay: false, detail: `${card.detail}\n「自滅」` }
+    if (variant === 1) return { ...card, retain: true, detail: `${card.detail}\n${{ ja: '「保持」', zh: '[保留]', en: '[Retain]' }[locale]}` }
+    return { ...card, selfDestruct: true, canPlay: false, detail: `${card.detail}\n${{ ja: '「自滅」', zh: '[自毁]', en: '[Self-destruct]' }[locale]}` }
   })
 }
 
@@ -132,7 +134,7 @@ function takeDrawCards(state: BattleState, amount: number, random: () => number)
       if (!discardPile.length) break
       drawPile = shuffle(discardPile, random)
       discardPile = state.enemies.some((enemy) => !isDefeated(enemy) && enemy.traits.twisted_rope)
-        ? makeRopeVariants(generatedEnemyCards++, [Math.floor(random() * 3)]) : []
+        ? makeRopeVariants(generatedEnemyCards++, [Math.floor(random() * 3)], state.locale) : []
     }
     const card = drawPile.shift()
     if (card) cards.push(card)
@@ -263,22 +265,24 @@ export const createBattle = (
   random: () => number = Math.random,
   trinkets: readonly TrinketId[] = [],
   modTrinkets: readonly ModTrinketDefinition[] = [],
+  locale: Locale = 'ja',
 ): BattleState => {
   const enemies = encounter.enemies.map((enemy, index) => instantiateEnemy(enemy, index, random))
   const state: BattleState = {
+    locale,
     startingDeckIds: deck.map(({ id }) => id),
     encounterDialogue: encounter.dialogue,
     trinkets: [...trinkets, ...modTrinkets.map(({ id }) => id)],
     modTrinkets,
     player: { ...PLAYER_DEFAULTS, traits: { ...encounter.initialPlayerTraits } },
     enemies,
-    drawPile: shuffle(deck, random),
+    drawPile: shuffle(deck.map((card) => localize<CardInstance>(card, locale)), random),
     hand: [],
     discardPile: [],
     exhaustPile: [],
     turn: 1,
     status: 'active',
-    log: '戦闘開始。初期手札5枚を引いた。',
+    log: { kind: 'start' },
     chanting: [],
   }
   if (trinkets.includes('blindfold')) {
@@ -624,7 +628,7 @@ export const playCard = (
   if (card.type === 'ACTION' && state.trinkets?.includes('rope_armor')) next = gainPlayerLust(next, 5, random)
   if (next.player.traits.escape >= 3) next = { ...next, status: 'escape' }
 
-  next = resolveEnemyDeaths({ ...next, log: `${card.name} を使用した。` })
+  next = resolveEnemyDeaths({ ...next, log: { kind: 'played', name: card.name } })
   if (next.choice && next.status === 'active' && !next.enemies.every(isDefeated)) {
     return { ...next, choice: { ...next.choice, playedCard: card, playedTargetId: targetId } }
   }
@@ -779,7 +783,7 @@ function applyPlayerLust(state: BattleState, amount: number, random: () => numbe
     let index = 0
     for (let count = 0; count < 2; count += 1) {
       while (ids.has(`afterglow-${index}`)) index += 1
-      drawPile.push({ ...afterglow, uid: `afterglow-${index++}` })
+      drawPile.push({ ...localize<CardDefinition>(afterglow, state.locale), uid: `afterglow-${index++}` })
     }
   }
   return {
@@ -947,10 +951,11 @@ const queueChant = (
   onDamage?: (hit: DamageHit) => void,
   onInstantChant?: (card: CardDefinition) => void,
 ): BattleState => {
-  const generated = BATTLE_ONLY_CARDS.find((candidate) => candidate.id === card.effect.chantCard)
+  const definition = BATTLE_ONLY_CARDS.find((candidate) => candidate.id === card.effect.chantCard)
+  const generated = definition && localize<CardDefinition>(definition, state.locale)
   const chant = {
     ...(generated ?? card),
-    detail: generated ? generated.detail.replace(/^\d+|(?<=全体に)\d+/, String(amount)) : getBattleCardDetail(card, state),
+    detail: generated ? generated.detail.replace(/\d+/, String(amount)) : getBattleCardDetail(card, state),
     effect: { ...card.effect, amount, triggerPolarity: generated?.effect.triggerPolarity ?? card.effect.triggerPolarity },
   }
   const opposite = isOppositePolarity(card, state.player)
@@ -1199,13 +1204,14 @@ export function* endTurnSteps(
           })
           next = { ...next, enemies: [...spawned.reverse(), ...next.enemies] }
         } else if (intent.ropeVariants) {
-          const generated = makeRopeVariants(next.generatedEnemyCards ?? 0, [0, 1, 2])
+          const generated = makeRopeVariants(next.generatedEnemyCards ?? 0, [0, 1, 2], next.locale)
           next = { ...next, drawPile: shuffle([...next.drawPile, ...generated], random),
             generatedEnemyCards: (next.generatedEnemyCards ?? 0) + generated.length }
         } else if (intent.addCard) {
           if (intent.playerTrait) player.traits = addTrait(player.traits, intent.playerTrait.id, intent.playerTrait.stacks)
-          const definition = [...CARDS, ...BATTLE_ONLY_CARDS].find(({ id }) => id === intent.addCard?.id)
-          if (definition) {
+          const original = [...CARDS, ...BATTLE_ONLY_CARDS].find(({ id }) => id === intent.addCard?.id)
+          if (original) {
+            const definition = localize<CardDefinition>(original, next.locale)
             const previous = next.generatedEnemyCards ?? 0
             const count = intent.addCard.copies ?? 1
             const cards = Array.from({ length: count }, (_, index) => ({ ...definition, uid: `enemy-card-${previous + index + 1}` }))
@@ -1331,7 +1337,7 @@ export function* endTurnSteps(
       }
     }),
     turn: next.turn + 1,
-    log: `ターン${next.turn + 1}。敵の行動が完了した。`,
+    log: { kind: 'turn', turn: next.turn + 1 },
   }
   next = finishBattle(next)
   if (next.status !== 'active') return next
@@ -1351,19 +1357,20 @@ export function* endTurnSteps(
   const thunderHits: DamageHit[] = []
   const thunder = next.player.traits.thunder
   if (thunder > 0) {
-    const generated = BATTLE_ONLY_CARDS.find((card) => card.id === 'thunder+')
+    const definition = BATTLE_ONLY_CARDS.find((card) => card.id === 'thunder+')
     next = {
       ...next,
       player: { ...next.player, traits: { ...next.player.traits, thunder: 0 } },
       enemies: next.enemies.map((enemy) => isDefeated(enemy) ? enemy
         : damageEnemy(enemy, damageTaken(thunder, enemy.traits), 1, (hit) => thunderHits.push(hit))),
     }
-    if (generated) {
+    if (definition) {
+      const generated = localize<CardDefinition>(definition, next.locale)
       const card = {
         ...generated,
         canPlay: true,
         uid: `thunder+-${next.turn}`,
-        detail: generated.detail.replace(/^\d+/, String(thunder)),
+        detail: generated.detail.replace(/\d+/, String(thunder)),
         effect: { ...generated.effect, amount: thunder },
       }
       next = next.hand.length < 6

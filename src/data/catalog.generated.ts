@@ -58,35 +58,115 @@ export const BATTLE_AUDIO = {
 export const CARD_TOOLTIP_KEYWORDS = {
   "chanting": {
     "name": "詠唱",
-    "tooltip": "次のターンに発動する。ダメージまたは絶頂によって中断される。"
+    "tooltip": "次のターンに発動する。ダメージまたは絶頂によって中断される。",
+    "translations": {
+      "zh": {
+        "name": "咏唱",
+        "tooltip": "下回合释放，受到伤害或高潮时会被打断。"
+      },
+      "en": {
+        "name": "Chanting",
+        "tooltip": "Casts next turn; interrupted by damage or climax."
+      }
+    }
   },
   "astral": {
     "name": "アストラル",
-    "tooltip": "火属性魔法の効果が2倍になる。氷属性魔法は即時発動し、コストを消費しない。"
+    "tooltip": "火属性魔法の効果が2倍になる。氷属性魔法は即時発動し、コストを消費しない。",
+    "translations": {
+      "zh": {
+        "name": "星极",
+        "tooltip": "火魔法数值翻倍，冰魔法瞬发无消耗"
+      },
+      "en": {
+        "name": "Astral",
+        "tooltip": "Fire spell values are doubled. Ice spells are instant and cost nothing."
+      }
+    }
   },
   "umbral": {
     "name": "アンブラル",
-    "tooltip": "火属性魔法は即時発動し、コストを消費しない。1スタックにつきエネルギーを1回復する。"
+    "tooltip": "火属性魔法は即時発動し、コストを消費しない。1スタックにつきエネルギーを1回復する。",
+    "translations": {
+      "zh": {
+        "name": "灵极",
+        "tooltip": "火魔法瞬发无消耗。每层回复1能量"
+      },
+      "en": {
+        "name": "Umbral",
+        "tooltip": "Fire spells are instant and cost nothing. Restore 1 Energy per stack."
+      }
+    }
   },
   "retain": {
     "name": "保留",
-    "tooltip": "ターン終了時に捨てられない"
+    "tooltip": "ターン終了時に捨てられない",
+    "translations": {
+      "zh": {
+        "name": "保留",
+        "tooltip": "回合结束不弃置"
+      },
+      "en": {
+        "name": "Retain",
+        "tooltip": "Not discarded at the end of turn"
+      }
+    }
   },
   "exhausts": {
     "name": "消費",
-    "tooltip": "この戦闘中取り除く"
+    "tooltip": "この戦闘中取り除く",
+    "translations": {
+      "zh": {
+        "name": "消耗",
+        "tooltip": "本场战斗中移除"
+      },
+      "en": {
+        "name": "Exhaust",
+        "tooltip": "Removed for the rest of combat"
+      }
+    }
   },
   "purge": {
     "name": "消滅",
-    "tooltip": "デッキから永久に削除される"
+    "tooltip": "デッキから永久に削除される",
+    "translations": {
+      "zh": {
+        "name": "湮灭",
+        "tooltip": "永久从牌组移除"
+      },
+      "en": {
+        "name": "Purge",
+        "tooltip": "Permanently removed from deck"
+      }
+    }
   },
   "selfDestruct": {
     "name": "自滅",
-    "tooltip": "ターン終了時に消費する"
+    "tooltip": "ターン終了時に消費する",
+    "translations": {
+      "zh": {
+        "name": "自毁",
+        "tooltip": "回合结束时消耗"
+      },
+      "en": {
+        "name": "Self-destruct",
+        "tooltip": "Exhaust at the end of turn"
+      }
+    }
   },
   "swift": {
     "name": "迅速",
-    "tooltip": "カード使用枚数に数えない"
+    "tooltip": "カード使用枚数に数えない",
+    "translations": {
+      "zh": {
+        "name": "迅捷",
+        "tooltip": "不计入卡牌计数"
+      },
+      "en": {
+        "name": "Swift",
+        "tooltip": "Does not count as played"
+      }
+    }
   }
 }
 
@@ -100,6 +180,16 @@ export const TRAITS = [
     "id": "apparition",
     "name": "霊体",
     "tooltip": "受けるダメージが1になる。絶頂すると霧散する。",
+    "translations": {
+      "zh": {
+        "name": "灵体",
+        "tooltip": "受到的伤害减少到1，高潮时溃散"
+      },
+      "en": {
+        "name": "Apparition",
+        "tooltip": "Damage taken is reduced to 1. Disperses upon orgasm."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -114,6 +204,16 @@ export const TRAITS = [
     "id": "asleep",
     "name": "睡眠",
     "tooltip": "カードを引けない。",
+    "translations": {
+      "zh": {
+        "name": "睡眠",
+        "tooltip": "无法抽牌"
+      },
+      "en": {
+        "name": "Asleep",
+        "tooltip": "Cannot draw cards."
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -128,6 +228,16 @@ export const TRAITS = [
     "id": "auto_armor",
     "name": "オートアーマー",
     "tooltip": "ターン終了時，%sブロックを得る",
+    "translations": {
+      "zh": {
+        "name": "自动装甲",
+        "tooltip": "回合结束时获得%s护甲"
+      },
+      "en": {
+        "name": "Auto armor",
+        "tooltip": "Gain %s block at end of turn"
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -142,6 +252,16 @@ export const TRAITS = [
     "id": "barricade",
     "name": "バリケード",
     "tooltip": "ターン開始時にブロックが減少しなくなる。",
+    "translations": {
+      "zh": {
+        "name": "壁垒",
+        "tooltip": "回合开始时护甲不再消失"
+      },
+      "en": {
+        "name": "Barricade",
+        "tooltip": "Armor no longer decays at the start of the turn."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -156,6 +276,16 @@ export const TRAITS = [
     "id": "bat_scream",
     "name": "絶叫",
     "tooltip": "死亡時、他の敵は筋力を1得る。",
+    "translations": {
+      "zh": {
+        "name": "尖叫",
+        "tooltip": "死亡时，其他敌人获得1力量"
+      },
+      "en": {
+        "name": "Scream",
+        "tooltip": "Upon death, all other enemies gain 1 Strength."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -170,6 +300,16 @@ export const TRAITS = [
     "id": "bearing",
     "name": "耐える",
     "tooltip": "ダメージを受けるたび、遅延装甲を3得る。",
+    "translations": {
+      "zh": {
+        "name": "承受",
+        "tooltip": "受到伤害时，获得3延迟装甲"
+      },
+      "en": {
+        "name": "Bearing",
+        "tooltip": "Gain 3 Delayed Armor whenever you take damage."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -184,6 +324,16 @@ export const TRAITS = [
     "id": "bless_rope",
     "name": "祝福・ロープ",
     "tooltip": "ロープを使用・捨てる・消耗するたび、カードを1枚引く。",
+    "translations": {
+      "zh": {
+        "name": "祝福·绳索",
+        "tooltip": "打出、丢弃、消耗绳时抽一张牌"
+      },
+      "en": {
+        "name": "Blessed · Rope",
+        "tooltip": "Draw 1 card whenever a Rope is played, discarded, or exhausted."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -198,6 +348,16 @@ export const TRAITS = [
     "id": "bloodthirsty",
     "name": "嗜血",
     "tooltip": "ダメージを与えるたび、筋力を2、淫欲を10得る。",
+    "translations": {
+      "zh": {
+        "name": "嗜血",
+        "tooltip": "造成伤害时，获得2力量，10欲望"
+      },
+      "en": {
+        "name": "Bloodthirsty",
+        "tooltip": "Gain 2 Strength and 10 Lust whenever you deal damage."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -212,6 +372,16 @@ export const TRAITS = [
     "id": "chaos",
     "name": "混沌",
     "tooltip": "毎ターン、ダメージが50%または200%のいずれかになる。",
+    "translations": {
+      "zh": {
+        "name": "混沌",
+        "tooltip": "每回合随机使伤害变为50%或200%"
+      },
+      "en": {
+        "name": "Chaos",
+        "tooltip": "Each turn, damage is either 50% or 200% at random."
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -226,6 +396,16 @@ export const TRAITS = [
     "id": "charging",
     "name": "チャージ",
     "tooltip": "ダメージを受けると現在の行動がキャンセルされる",
+    "translations": {
+      "zh": {
+        "name": "蓄力",
+        "tooltip": "受到伤害时取消当前行动"
+      },
+      "en": {
+        "name": "Charging",
+        "tooltip": "Taking damage cancels the current action."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -240,6 +420,16 @@ export const TRAITS = [
     "id": "charisma",
     "name": "魅力",
     "tooltip": "与える淫欲に%s加算する",
+    "translations": {
+      "zh": {
+        "name": "魅力",
+        "tooltip": "造成的欲望提升%s点"
+      },
+      "en": {
+        "name": "Charisma",
+        "tooltip": "Increases lust dealt by %s"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -254,6 +444,16 @@ export const TRAITS = [
     "id": "constrict",
     "name": "締め付け",
     "tooltip": "ターン終了時、%sのダメージを受ける",
+    "translations": {
+      "zh": {
+        "name": "紧缠",
+        "tooltip": "回合结束时受到%s伤害"
+      },
+      "en": {
+        "name": "Constrict",
+        "tooltip": "At the end of the turn, take %s damage."
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -268,6 +468,16 @@ export const TRAITS = [
     "id": "delay_armor",
     "name": "遅延装甲",
     "tooltip": "次のターン開始時、%sの装甲を得る。",
+    "translations": {
+      "zh": {
+        "name": "延迟装甲",
+        "tooltip": "下回合开始时获得%s护甲"
+      },
+      "en": {
+        "name": "Delayed Armor",
+        "tooltip": "Gain %s Armor at the start of your next turn."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -282,6 +492,16 @@ export const TRAITS = [
     "id": "enfeebled",
     "name": "衰弱",
     "tooltip": "アタックで与えるダメージに%s減算する",
+    "translations": {
+      "zh": {
+        "name": "衰弱",
+        "tooltip": "攻击伤害降低%s点"
+      },
+      "en": {
+        "name": "Enfeebled",
+        "tooltip": "Decreases attack damage by %s"
+      }
+    },
     "type": 4,
     "expirationType": 1,
     "canExpire": false,
@@ -296,6 +516,16 @@ export const TRAITS = [
     "id": "escape",
     "name": "逃げる",
     "tooltip": "ダメージを受けるとスタックを1減らす。3スタックになると戦闘から逃走する。",
+    "translations": {
+      "zh": {
+        "name": "逃跑",
+        "tooltip": "受到伤害时层数减1，3层时逃离战斗"
+      },
+      "en": {
+        "name": "Escape",
+        "tooltip": "When damaged, reduce stacks by 1. At 3 stacks, flee from battle."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -305,6 +535,16 @@ export const TRAITS = [
     "id": "face_sperm",
     "name": "face_sperm",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "face_sperm",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "face_sperm",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -319,6 +559,16 @@ export const TRAITS = [
     "id": "fish_soup",
     "name": "魚のスープ",
     "tooltip": "戦闘開始時、再生を5得る。効果は%s回の戦闘まで持続する。",
+    "translations": {
+      "zh": {
+        "name": "鱼肉蔬菜汤",
+        "tooltip": "战斗开始时获得5再生，持续%s场战斗"
+      },
+      "en": {
+        "name": "Fish Soup",
+        "tooltip": "At the start of battle, gain 5 Regeneration. Lasts for %s battles."
+      }
+    },
     "type": 1,
     "expirationType": 2,
     "canExpire": false,
@@ -333,6 +583,16 @@ export const TRAITS = [
     "id": "frail",
     "name": "脆化",
     "tooltip": "行動で得るブロックが 25% 低下する",
+    "translations": {
+      "zh": {
+        "name": "脆弱",
+        "tooltip": "行动获取的护甲减少25%"
+      },
+      "en": {
+        "name": "Frail",
+        "tooltip": "Actions gain 25% less block"
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -347,6 +607,16 @@ export const TRAITS = [
     "id": "give_up",
     "name": "諦め",
     "tooltip": "%sターン後に降伏する。",
+    "translations": {
+      "zh": {
+        "name": "放弃",
+        "tooltip": "%s回合后投降"
+      },
+      "en": {
+        "name": "Give up",
+        "tooltip": "Surrender after %s turns."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -361,6 +631,16 @@ export const TRAITS = [
     "id": "gold",
     "name": "ゴールド",
     "tooltip": "奪ったゴールド",
+    "translations": {
+      "zh": {
+        "name": "金币",
+        "tooltip": "夺取的金币"
+      },
+      "en": {
+        "name": "Gold",
+        "tooltip": "Stolen gold"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -370,6 +650,16 @@ export const TRAITS = [
     "id": "hair_sperm",
     "name": "hair_sperm",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "hair_sperm",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "hair_sperm",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -379,6 +669,16 @@ export const TRAITS = [
     "id": "human_hand_shoulder",
     "name": "human_hand_shoulder",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "human_hand_shoulder",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "human_hand_shoulder",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -388,6 +688,16 @@ export const TRAITS = [
     "id": "human_hand_waist",
     "name": "human_hand_waist",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "human_hand_waist",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "human_hand_waist",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -402,6 +712,16 @@ export const TRAITS = [
     "id": "inner_slime",
     "name": "体内粘液",
     "tooltip": "シャッフル時、捨て札に粘液を加え、粘液装甲を2獲得する。",
+    "translations": {
+      "zh": {
+        "name": "体内粘液",
+        "tooltip": "洗牌时，弃牌堆增加粘液，获得2粘液装甲"
+      },
+      "en": {
+        "name": "Inner Slime",
+        "tooltip": "When shuffled, add Slime to the discard pile and gain 2 Slime Armor."
+      }
+    },
     "type": 4,
     "expirationType": 1,
     "canExpire": false,
@@ -416,6 +736,16 @@ export const TRAITS = [
     "id": "mushroom_stew",
     "name": "キノコ煮",
     "tooltip": "休息するまで最大HPが10上昇する。",
+    "translations": {
+      "zh": {
+        "name": "蘑菇炖菜",
+        "tooltip": "生命上限提高10，持续到休息"
+      },
+      "en": {
+        "name": "Mushroom Stew",
+        "tooltip": "Increases Max HP by 10 until you rest."
+      }
+    },
     "type": 4,
     "expirationType": 1,
     "canExpire": false,
@@ -430,6 +760,16 @@ export const TRAITS = [
     "id": "obsession",
     "name": "執念",
     "tooltip": "受けた淫欲は直接ダメージに変換される。カードを13枚プレイするたび、筋力を1、霊体を1つ得る。",
+    "translations": {
+      "zh": {
+        "name": "执念",
+        "tooltip": "受到的欲望直接转化为伤害。每打出13张牌，获得1力量，获得灵体"
+      },
+      "en": {
+        "name": "Obsession",
+        "tooltip": "Lust taken is converted directly into damage. Every 13 cards played, gain 1 Strength and Apparition."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -444,6 +784,16 @@ export const TRAITS = [
     "id": "physalis",
     "name": "ホオズキ",
     "tooltip": "筋力を1得て，%s回の戦闘まで持続する",
+    "translations": {
+      "zh": {
+        "name": "灯笼果",
+        "tooltip": "获得1力量，持续%s场战斗"
+      },
+      "en": {
+        "name": "Physalis",
+        "tooltip": "Gain 1 Strength, lasts for %s battle"
+      }
+    },
     "type": 1,
     "expirationType": 2,
     "canExpire": false,
@@ -458,6 +808,16 @@ export const TRAITS = [
     "id": "piteous",
     "name": "しおらしさ",
     "tooltip": "ダメージを受けた時、敵全体に%s 淫欲を与える（絶頂は発生しない）",
+    "translations": {
+      "zh": {
+        "name": "楚楚可怜",
+        "tooltip": "受到伤害时，对所有敌人造成%s欲望，不触发高潮"
+      },
+      "en": {
+        "name": "Piteous",
+        "tooltip": "When damaged, deal %s lust to all enemies without triggering orgasm."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -472,6 +832,16 @@ export const TRAITS = [
     "id": "plume",
     "name": "羽飾り",
     "tooltip": "淫欲を与えるたび、%sブロックを得る。",
+    "translations": {
+      "zh": {
+        "name": "羽饰",
+        "tooltip": "造成欲望时获得%s护甲"
+      },
+      "en": {
+        "name": "Plume",
+        "tooltip": "Gain %s Armor whenever deal Lust."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -486,6 +856,16 @@ export const TRAITS = [
     "id": "plunder",
     "name": "略奪",
     "tooltip": "攻撃時、20ゴールドを奪う",
+    "translations": {
+      "zh": {
+        "name": "掠夺",
+        "tooltip": "攻击时夺取20金币"
+      },
+      "en": {
+        "name": "Plunder",
+        "tooltip": "Steal 20 gold when attackin"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -500,6 +880,16 @@ export const TRAITS = [
     "id": "post_nut_clarity",
     "name": "賢者タイム",
     "tooltip": "淫欲を取らない",
+    "translations": {
+      "zh": {
+        "name": "不应期",
+        "tooltip": "免疫欲望"
+      },
+      "en": {
+        "name": "Post-nut clarity",
+        "tooltip": "Takes no lust"
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -514,6 +904,16 @@ export const TRAITS = [
     "id": "prostration",
     "name": "脱力",
     "tooltip": "アタックで受けるダメージが100%増加する",
+    "translations": {
+      "zh": {
+        "name": "虚脱",
+        "tooltip": "受到100%额外攻击伤害"
+      },
+      "en": {
+        "name": "Prostration",
+        "tooltip": "Takes 100%% more damage from attacks"
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -528,6 +928,16 @@ export const TRAITS = [
     "id": "regen",
     "name": "regen",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "regen",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "regen",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -542,6 +952,16 @@ export const TRAITS = [
     "id": "remorse",
     "name": "悔恨",
     "tooltip": "......",
+    "translations": {
+      "zh": {
+        "name": "悔恨",
+        "tooltip": "......"
+      },
+      "en": {
+        "name": "Remorse",
+        "tooltip": "......"
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -556,6 +976,16 @@ export const TRAITS = [
     "id": "rope_fan",
     "name": "rope_fan",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "rope_fan",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "rope_fan",
+        "tooltip": ""
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -570,6 +1000,16 @@ export const TRAITS = [
     "id": "salad",
     "name": "サラダ",
     "tooltip": "回復効果が25%上昇し、%s回の戦闘まで持続する。",
+    "translations": {
+      "zh": {
+        "name": "沙拉",
+        "tooltip": "回复效果提升25%，持续%s场战斗"
+      },
+      "en": {
+        "name": "Salad",
+        "tooltip": "Increases healing effects by 25% for %s battles."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -584,6 +1024,16 @@ export const TRAITS = [
     "id": "scales",
     "name": "鱗",
     "tooltip": "受けるダメージが%s減少する。",
+    "translations": {
+      "zh": {
+        "name": "鳞甲",
+        "tooltip": "受到的伤害减少%s"
+      },
+      "en": {
+        "name": "Scales",
+        "tooltip": "Damage taken is reduced by %s."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -598,6 +1048,16 @@ export const TRAITS = [
     "id": "slime_armor",
     "name": "粘液装甲",
     "tooltip": "ターン終了時、%sのブロックを獲得し、スタックを1減らす。休息すると解除される",
+    "translations": {
+      "zh": {
+        "name": "粘液装甲",
+        "tooltip": "回合结束时获得%s护甲，层数减一。休息后解除"
+      },
+      "en": {
+        "name": "Slime Armor",
+        "tooltip": "At the end of the turn, gain %s Armor and reduce stacks by 1.Removed after resting."
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -612,6 +1072,16 @@ export const TRAITS = [
     "id": "soar",
     "name": "飛翔",
     "tooltip": "受けるダメージが%s%%減少する。",
+    "translations": {
+      "zh": {
+        "name": "翱翔",
+        "tooltip": "受到的伤害减少%s%%"
+      },
+      "en": {
+        "name": "Soar",
+        "tooltip": "Reduces damage taken by %s%%"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -621,6 +1091,16 @@ export const TRAITS = [
     "id": "spirit_hand_mouth",
     "name": "spirit_hand_mouth",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "spirit_hand_mouth",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "spirit_hand_mouth",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -630,6 +1110,16 @@ export const TRAITS = [
     "id": "spirit_hand_pussy",
     "name": "spirit_hand_pussy",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "spirit_hand_pussy",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "spirit_hand_pussy",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -639,6 +1129,16 @@ export const TRAITS = [
     "id": "spirit_hand_shoulder",
     "name": "spirit_hand_shoulder",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "spirit_hand_shoulder",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "spirit_hand_shoulder",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -648,6 +1148,16 @@ export const TRAITS = [
     "id": "spirit_hand_waist",
     "name": "spirit_hand_waist",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "spirit_hand_waist",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "spirit_hand_waist",
+        "tooltip": ""
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": false,
@@ -662,6 +1172,16 @@ export const TRAITS = [
     "id": "strength",
     "name": "筋力",
     "tooltip": "アタックで与えるダメージに%s加算する",
+    "translations": {
+      "zh": {
+        "name": "力量",
+        "tooltip": "攻击伤害提升%s点"
+      },
+      "en": {
+        "name": "Strength",
+        "tooltip": "Increases attack damage by %s"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -676,6 +1196,16 @@ export const TRAITS = [
     "id": "stressed",
     "name": "ストレス",
     "tooltip": "攻撃でダメージを与えられなかった場合、脱力する",
+    "translations": {
+      "zh": {
+        "name": "应激",
+        "tooltip": "攻击未造成伤害时，陷入虚脱"
+      },
+      "en": {
+        "name": "Stressed",
+        "tooltip": "If an attack deals no damage, gain Prostrations."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -690,6 +1220,16 @@ export const TRAITS = [
     "id": "surecast",
     "name": "堅実魔",
     "tooltip": "詠唱が中断されなくなる。",
+    "translations": {
+      "zh": {
+        "name": "沉稳咏唱",
+        "tooltip": "咏唱不会被打断"
+      },
+      "en": {
+        "name": "Surecast",
+        "tooltip": "Casting will not be interrupted."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -704,6 +1244,16 @@ export const TRAITS = [
     "id": "swiftcast",
     "name": "迅速魔",
     "tooltip": "次の詠唱は詠唱時間が不要になる。",
+    "translations": {
+      "zh": {
+        "name": "即刻咏唱",
+        "tooltip": "下次施法不需要咏唱"
+      },
+      "en": {
+        "name": "Swiftcast",
+        "tooltip": "Next spell requires no cast time."
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -718,6 +1268,16 @@ export const TRAITS = [
     "id": "tears_of_denial",
     "name": "涙",
     "tooltip": "一度だけ致命傷を耐え、HPを1残す",
+    "translations": {
+      "zh": {
+        "name": "泪滴",
+        "tooltip": "抵挡一次致命伤害，保留1点体力"
+      },
+      "en": {
+        "name": "Tears",
+        "tooltip": "Prevents HP from falling below 1 once."
+      }
+    },
     "type": 4,
     "expirationType": 1,
     "canExpire": false,
@@ -732,6 +1292,16 @@ export const TRAITS = [
     "id": "thunder",
     "name": "サンダー",
     "tooltip": "敵全体に%sダメージを与える，サンダー＋を得る",
+    "translations": {
+      "zh": {
+        "name": "云砧",
+        "tooltip": "对所有敌人造成 %s 伤害，获得闪雷+"
+      },
+      "en": {
+        "name": "Thunderhead",
+        "tooltip": "Deal %s damage to all enemies. Gain Thunder+"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -746,6 +1316,16 @@ export const TRAITS = [
     "id": "twisted_rope",
     "name": "歪み・ロープ",
     "tooltip": "シャッフル時、捨て札にロープを加える。追加されたロープは変化する。",
+    "translations": {
+      "zh": {
+        "name": "扭曲·绳索",
+        "tooltip": "洗牌时，弃牌堆增加绳。添加的绳会发生变化"
+      },
+      "en": {
+        "name": "Twisted · Rope",
+        "tooltip": "When shuffling, add Ropes to the discard pile. The added Ropes will change."
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -760,6 +1340,16 @@ export const TRAITS = [
     "id": "unicorn",
     "name": "ユニコーンの証",
     "tooltip": "筋力・知恵・魅力がそれぞれ1上昇し、最大HPが10、淫欲上限が20上昇する。",
+    "translations": {
+      "zh": {
+        "name": "独角兽之证",
+        "tooltip": "力量、智慧、魅力提升1，生命上限提升10，欲望上限提升20"
+      },
+      "en": {
+        "name": "Proof of Unicorn",
+        "tooltip": "Gain 1 Strength, 1 Wisdom, 1 Charm, 10 Max HP, and 20 Max Lust."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -774,6 +1364,16 @@ export const TRAITS = [
     "id": "unicorn_1",
     "name": "筋力の証",
     "tooltip": "アタックで与えるダメージに%s加算する",
+    "translations": {
+      "zh": {
+        "name": "力量之证",
+        "tooltip": "攻击伤害提升%s点"
+      },
+      "en": {
+        "name": "Proof of Strength",
+        "tooltip": "Increases attack damage by %s"
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -788,6 +1388,16 @@ export const TRAITS = [
     "id": "unicorn_2",
     "name": "知恵の証",
     "tooltip": "獲得するブロックに%s加算する",
+    "translations": {
+      "zh": {
+        "name": "智慧之证",
+        "tooltip": "获得的格挡提升%s点"
+      },
+      "en": {
+        "name": "Proof of Wisdom",
+        "tooltip": "Increases block gained by %s"
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -802,6 +1412,16 @@ export const TRAITS = [
     "id": "unicorn_3",
     "name": "魅力の証",
     "tooltip": "与える淫欲に%s加算する",
+    "translations": {
+      "zh": {
+        "name": "魅力之证",
+        "tooltip": "造成的欲望提升%s点"
+      },
+      "en": {
+        "name": "Proof of Charisma",
+        "tooltip": "Increases lust dealt by %s"
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -816,6 +1436,16 @@ export const TRAITS = [
     "id": "unicorn_corruption",
     "name": "堕落",
     "tooltip": "淫欲上限が大幅に減少する",
+    "translations": {
+      "zh": {
+        "name": "腐化",
+        "tooltip": "大幅降低欲望上限"
+      },
+      "en": {
+        "name": "Corruption",
+        "tooltip": "Greatly reduces max Lust."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -830,6 +1460,16 @@ export const TRAITS = [
     "id": "unicorn_purity",
     "name": "純潔",
     "tooltip": "受ける淫欲が1になる",
+    "translations": {
+      "zh": {
+        "name": "纯洁",
+        "tooltip": "受到的欲望降为1"
+      },
+      "en": {
+        "name": "Purity",
+        "tooltip": "Lust taken is reduced to 1."
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -844,6 +1484,16 @@ export const TRAITS = [
     "id": "vulnerable",
     "name": "脆弱",
     "tooltip": "アタックで受けるダメージが50%増加する",
+    "translations": {
+      "zh": {
+        "name": "易伤",
+        "tooltip": "受到50%额外攻击伤害"
+      },
+      "en": {
+        "name": "Vulnerable",
+        "tooltip": "Takes 50%% more damage from attacks"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": true,
@@ -853,6 +1503,16 @@ export const TRAITS = [
     "id": "walking_rope",
     "name": "walking_rope",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "walking_rope",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "walking_rope",
+        "tooltip": ""
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -862,6 +1522,16 @@ export const TRAITS = [
     "id": "walking_rope_knots",
     "name": "walking_rope_knots",
     "tooltip": "",
+    "translations": {
+      "zh": {
+        "name": "walking_rope_knots",
+        "tooltip": ""
+      },
+      "en": {
+        "name": "walking_rope_knots",
+        "tooltip": ""
+      }
+    },
     "type": 4,
     "expirationType": 0,
     "canExpire": false,
@@ -876,6 +1546,16 @@ export const TRAITS = [
     "id": "weak",
     "name": "弱体",
     "tooltip": "アタックで与えるダメージが25%低下する",
+    "translations": {
+      "zh": {
+        "name": "虚弱",
+        "tooltip": "攻击造成的伤害减少25%"
+      },
+      "en": {
+        "name": "Weak",
+        "tooltip": "Attacks deal 25% less damage"
+      }
+    },
     "type": 2,
     "expirationType": 2,
     "canExpire": true,
@@ -890,6 +1570,16 @@ export const TRAITS = [
     "id": "wisdom",
     "name": "知恵",
     "tooltip": "獲得するブロックに%s加算する",
+    "translations": {
+      "zh": {
+        "name": "智慧",
+        "tooltip": "获得的格挡提升%s点"
+      },
+      "en": {
+        "name": "Wisdom",
+        "tooltip": "Increases block gained by %s"
+      }
+    },
     "type": 4,
     "expirationType": 2,
     "canExpire": false,
@@ -900,13 +1590,25 @@ export const TRAITS = [
 export const BATTLE_ONLY_CARDS = [
   {
     "id": "afterglow",
-    "name": "afterglow",
+    "name": "余韻",
     "type": "STATUS",
     "cost": 0,
     "target": "self",
     "detail": "「自滅」",
     "selfDestruct": true,
     "description": "甘美な余韻にうっとりと沈み込む。\n意識はぬるま湯に溶け去り、体は動かぬものの、心には束の間の安らぎが満ちる。",
+    "translations": {
+      "zh": {
+        "name": "余韵",
+        "detail": "[自毁]",
+        "description": "失神地沉浸在甜美的余韵中。\n意识如坠入温水般融化，虽然身体无法动弹，内心却感受到了片刻难得的宁静。"
+      },
+      "en": {
+        "name": "Afterglow",
+        "detail": "[Self-destruct]",
+        "description": "Senselessly immersed in sweet lingering bliss.\nThe mind melts as if submerged in warm water; though the body is immobile, the heart finds a rare moment of peace."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/afterglow.png",
     "retain": false,
     "exhaust": false,
@@ -929,6 +1631,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "[color='ff0000']8[/color] ダメージを与える\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "誓言之刃",
+        "detail": "造成 [color='ff0000']8[/color] 伤害\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Resolve",
+        "detail": "Deal [color='ff0000']8[/color] damage\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/woodsword.png",
     "retain": false,
     "exhaust": true,
@@ -946,12 +1660,24 @@ export const BATTLE_ONLY_CARDS = [
   {
     "sound": "/assets/game/music src/sfx/empower.ogg",
     "id": "empower+",
-    "name": "empower+",
+    "name": "強化",
     "type": "SKILL",
     "cost": 0,
     "target": "self",
     "detail": "3 [color='ff0000']筋力[/color] を得る\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "强化",
+        "detail": "获得 3 [color='ff0000']力量[/color]\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Empower",
+        "detail": "Gain 3 [color='ff0000']Strength[/color]\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -974,6 +1700,18 @@ export const BATTLE_ONLY_CARDS = [
     "target": "all",
     "detail": "敵全体に10ダメージを与える\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "烈炎",
+        "detail": "对所有敌人造成 10 伤害\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Fire II",
+        "detail": "Deal 10 damage to all enemies\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fire_2.png",
     "retain": false,
     "exhaust": true,
@@ -997,6 +1735,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "行動使用不可\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·肩膀",
+        "detail": "不能使用行动\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Shoulder",
+        "detail": "Cannot play Action\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1023,6 +1773,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·腰",
+        "detail": "[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Waist",
+        "detail": "[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1045,6 +1807,18 @@ export const BATTLE_ONLY_CARDS = [
     "target": "self",
     "detail": "10 ブロックを得る\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "冰冻",
+        "detail": "获得 10 护甲\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Blizzard II",
+        "detail": "Gain 10 block\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/ice_2.png",
     "retain": false,
     "exhaust": true,
@@ -1068,6 +1842,18 @@ export const BATTLE_ONLY_CARDS = [
     "target": "all",
     "detail": "敵全体に10ダメージを与える\nアストラルへ移行する\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "火炎",
+        "detail": "对所有敌人造成 10 伤害\n转向星极\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Fire I",
+        "detail": "Deal 10 damage to all enemies\nShift to Astral\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fire_1.png",
     "retain": false,
     "exhaust": true,
@@ -1090,6 +1876,18 @@ export const BATTLE_ONLY_CARDS = [
     "target": "self",
     "detail": "10 ブロックを得る\nアンブラルへ移行する\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "冰洁",
+        "detail": "获得 10 护甲\n转向灵极\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Blizzard I",
+        "detail": "Gain 10 block\nShift to Umbral\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/ice_1.png",
     "retain": false,
     "exhaust": true,
@@ -1113,6 +1911,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "技能使用不可\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·嘴",
+        "detail": "不能使用技能\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Mouth",
+        "detail": "Cannot play Skill\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1139,6 +1949,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "カードを使用するたび、欲望を5得る。\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·小穴",
+        "detail": "打出牌时获得5欲望\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Pussy",
+        "detail": "Gain 5 Lust whenever you play a card.\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1163,6 +1985,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "行動使用不可\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·肩膀",
+        "detail": "不能使用行动\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Shoulder",
+        "detail": "Cannot play Action\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1189,6 +2023,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "拘束·腰",
+        "detail": "[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Waist",
+        "detail": "[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1212,6 +2058,18 @@ export const BATTLE_ONLY_CARDS = [
     "detail": "7 [color='ff0000']サンダー[/color] を得る\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "闪雷",
+        "detail": "获得 7 [color='ff0000']云砧[/color]\n[消耗]\n[自毁]",
+        "description": ""
+      },
+      "en": {
+        "name": "Thunder",
+        "detail": "Gain 7 [color='ff0000']Thunderhead[/color]\n[Exhaust]\n[Self-destruct]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/thunder.png",
     "retain": false,
     "exhaust": true,
@@ -1237,6 +2095,18 @@ export const CARDS = [
     "target": "self",
     "detail": "カードを 1 枚捨てる\n[color='0044ff']9[/color] ブロックを得る",
     "description": "教会で伝授される上級の防御神術。\n己の身を神の恩寵に委ねることで、あらゆる害から身を守る聖なる加護を呼び起こす。",
+    "translations": {
+      "zh": {
+        "name": "庇护",
+        "detail": "弃 1 张牌\n获得 [color='0044ff']9[/color] 护甲",
+        "description": "教会传授的进阶防护神术。\n将自身托付于神明的恩典，便能唤来神圣的庇护，抵御外界的伤害。"
+      },
+      "en": {
+        "name": "Aegis",
+        "detail": "Discard 1 Cards\nGain [color='0044ff']9[/color] block",
+        "description": "An advanced protective miracle taught by the Church.\nBy entrusting oneself entirely to divine grace, the faithful may call forth a sacred ward that shields them from harm."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/aegis.png",
     "retain": false,
     "exhaust": false,
@@ -1258,6 +2128,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "15 淫欲を与える",
     "description": "古の宗教儀式に由来する術。\n自らを晒すことで邪悪と対峙し、穢れを払うとされるが、後世の戒律においては大いに物議を醸した。",
+    "translations": {
+      "zh": {
+        "name": "掀裙",
+        "detail": "造成 15 欲望",
+        "description": "起源于古老的宗教仪式。\n以展露自身的方式直面邪恶，据说能令污秽退散，但也因此饱受后世戒律的争议。"
+      },
+      "en": {
+        "name": "Anasyrma",
+        "detail": "Deal 15 lust",
+        "description": "Originating from an ancient religious ritual.\nConfronting evil by revealing oneself is said to dispel corruption, though later dogmas cast great doubt upon it."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/anasyrma.png",
     "retain": false,
     "exhaust": false,
@@ -1277,6 +2159,18 @@ export const CARDS = [
     "target": "self",
     "detail": "ダメージ+50%、刺突倍率+25%。",
     "description": "槍を腰だめに構えて突進する戦闘技術。\n身を低くして力を溜め、一気に前方へ駆け抜け、勢いを乗せた鋭い突きで敵を貫く。",
+    "translations": {
+      "zh": {
+        "name": "突击",
+        "detail": "伤害+50%，突刺倍率+25%",
+        "description": "一种持枪突进的战斗技艺。\n将长枪持于腰侧，压低身形蓄势，随后一口气向前突进，借助冲锋的势头将枪尖狠狠刺向敌人。"
+      },
+      "en": {
+        "name": "Charge Forth",
+        "detail": "Damage +50%, Thrust multiplier +25%.",
+        "description": "A technique performed with a spear held at the waist. \nGather momentum before surging forward in a straight line, driving the weapon into the enemy with a powerful thrust."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/arts_charge_forth.png",
     "retain": false,
     "exhaust": false,
@@ -1296,6 +2190,18 @@ export const CARDS = [
     "target": "self",
     "detail": "敵全体を攻撃する。刺突・打撃倍率が0になる。",
     "description": "身体の回転を利用して繰り出す薙ぎ払いの技。\n大きく身体を捻り、武器を広い弧を描くように振り抜いて、眼前の敵をまとめて斬り払う。",
+    "translations": {
+      "zh": {
+        "name": "顺劈斩",
+        "detail": "攻击全体敌人，突刺、打击倍率归0",
+        "description": "一种借助身体回旋之势发动的横扫技艺。\n大幅扭转身体，带动武器划出一道宽阔的弧线，将眼前的敌人一并斩过。"
+      },
+      "en": {
+        "name": "Cleave",
+        "detail": "Attack all enemies. Thrust and Strike multipliers become 0.",
+        "description": "A technique that uses the momentum of a wide turn to deliver a sweeping slash. \nTwist the body sharply and carry the blade through a broad arc, cutting down everything in its path."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/arts_cleave.png",
     "retain": false,
     "exhaust": false,
@@ -1315,6 +2221,18 @@ export const CARDS = [
     "target": "self",
     "detail": "2回攻撃",
     "description": "熟練の剣士が用いる連続斬りの技。\n身を低く構え、間を置かずに二度の素早い交差斬りを繰り出し、敵に反撃の隙を与えない。",
+    "translations": {
+      "zh": {
+        "name": "二连斩",
+        "detail": "攻击两次",
+        "description": "一种出色剑士所掌握的连续斩击技艺。\n压低身形，紧接着挥出两道迅捷而交错的斩击，不给敌人留下反应的余地。"
+      },
+      "en": {
+        "name": "Double Slash",
+        "detail": "Attack twice",
+        "description": "A technique used by accomplished swordsmen. \nLower the stance and unleash two swift, crossing cuts in rapid succession, leaving little room for the enemy to react."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/arts_double_slash.png",
     "retain": false,
     "exhaust": false,
@@ -1335,6 +2253,18 @@ export const CARDS = [
     "target": "all",
     "detail": "敵全体に12淫欲を与える",
     "description": "巨鳥の求愛の舞から学んだ技。優雅で人を魅了するその舞は、踊り手自身さえも本来の目的を忘れさせるほど。",
+    "translations": {
+      "zh": {
+        "name": "鸟之舞",
+        "detail": "对所有敌人造成 12 欲望",
+        "description": "从巨鸟求偶时的舞姿中学来的技艺。优雅而迷人的舞步令人沉醉，甚至连舞者自己也会忘记最初的目的。"
+      },
+      "en": {
+        "name": "Bird Dance",
+        "detail": "Deal 12 lust to all enemies",
+        "description": "A technique learned from the giant bird's courtship dance. Its graceful, captivating movements are so entrancing that even the dancer may forget the purpose behind them."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/bird dance.png",
     "retain": false,
     "exhaust": false,
@@ -1355,6 +2285,18 @@ export const CARDS = [
     "detail": "技能使用不可\n「消滅」",
     "persistent": true,
     "description": "馬のハミを模して作られた口部拘束具。\n着用者に開口を強いて言語を奪い、その呼吸すらも羞恥に満ちた喘ぎへと変える。",
+    "translations": {
+      "zh": {
+        "name": "口衔",
+        "detail": "不能使用技能\n[湮灭]",
+        "description": "仿造马衔制成的口部拘束具。\n粗暴地强迫佩戴者保持张口，不仅剥夺了言语的权利，连呼吸都带有羞耻的喘息。"
+      },
+      "en": {
+        "name": "Bit Gag",
+        "detail": "Cannot play Skill\n[Purge]",
+        "description": "A mouth restraint modeled after a horse's bit.\nCruelly forcing the wearer's mouth open, it robs them of speech and leaves every breath a humiliated gasp."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/bit gag.png",
     "retain": false,
     "exhaust": true,
@@ -1380,6 +2322,18 @@ export const CARDS = [
       "bloodthirsty"
     ],
     "description": "血の光景は身体を狂熱させ、荒々しい力を呼び覚ます一方で、心を狂気へと駆り立てる。",
+    "translations": {
+      "zh": {
+        "name": "嗜血",
+        "detail": "获得 1 [color='ff0000']嗜血[/color]\n[消耗]",
+        "description": "鲜血的景象令人热血沸腾，唤起狂野的力量，却也使心智逐渐走向疯狂。"
+      },
+      "en": {
+        "name": "Bloodthirsty",
+        "detail": "Gain 1 [color='ff0000']Bloodthirsty[/color]\n[Exhaust]",
+        "description": "The sight of blood stirs the body into a frenzy, granting savage strength while driving the mind toward madness."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/bloodthirsty.png",
     "retain": false,
     "exhaust": true,
@@ -1400,6 +2354,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "現在のブロック値に等しいダメージを与える。",
     "description": "全身の体重を乗せて激しくぶつかる。安定した構えと堅牢な守りを、そのまま相手を打ち砕く一撃へと変える。",
+    "translations": {
+      "zh": {
+        "name": "全身撞击",
+        "detail": "造成等同于当前护甲值的伤害。",
+        "description": "将全身的重量倾注于猛烈的冲撞之中，把稳固的架势与坚实的防御一并化作沉重的打击。"
+      },
+      "en": {
+        "name": "Body Slam",
+        "detail": "Deal damage equal to your current Armor.",
+        "description": "Throw your entire weight into a powerful collision, turning a firm stance and solid defense into a crushing blow."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/body slam.png",
     "retain": false,
     "exhaust": false,
@@ -1419,6 +2385,18 @@ export const CARDS = [
     "target": "self",
     "detail": "12 回復",
     "description": "小麦粉を焼いて作られた食べ物。腹を満たし、疲れた体に少しばかりの力を与えてくれる。",
+    "translations": {
+      "zh": {
+        "name": "面包",
+        "detail": "恢复 12",
+        "description": "以面粉烘烤而成的食物，能够填饱肚子，为疲惫的身体补充些许力气。"
+      },
+      "en": {
+        "name": "Bread",
+        "detail": "Heal 12",
+        "description": "Bread baked from flour. It fills the stomach and restores a little strength to a weary body."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/bread.png",
     "retain": false,
     "exhaust": false,
@@ -1442,6 +2420,18 @@ export const CARDS = [
       "chaos"
     ],
     "description": "認識を乱す奇妙なキノコ。\n食べると力加減の感覚を失い、自分がどれほどの力を込めているのかさえ分からなくなる。",
+    "translations": {
+      "zh": {
+        "name": "混沌菇",
+        "detail": "获得 1 [color='ff0000']混沌[/color]",
+        "description": "一种会扰乱认知的奇异蘑菇。食用后容易失去对轻重的判断，连自己究竟用了多大力气都难以分辨。"
+      },
+      "en": {
+        "name": "Chaoscap",
+        "detail": "Gain 1 [color='ff0000']Chaos[/color]",
+        "description": "A strange mushroom that muddles the senses.\nAfter eating it, one loses all sense of force, unable to tell just how hard one is striking."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/chaoscap.png",
     "retain": false,
     "exhaust": false,
@@ -1463,6 +2453,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']6[/color] ダメージを与える\nブロックを持つ敵に傷害+50%",
     "description": "粗雑に削り出された木棒。\nだが打撃武器として、防御を打ち砕く力は確かである。",
+    "translations": {
+      "zh": {
+        "name": "木棒",
+        "detail": "造成 [color='ff0000']6[/color] 伤害\n目标拥有护甲时伤害+50%",
+        "description": "粗劣削制的木质棍棒。\n但作为打击武器，依然擅长击溃防御。"
+      },
+      "en": {
+        "name": "Club",
+        "detail": "Deal [color='ff0000']6[/color] damage\n+50% if target has block",
+        "description": "A crudely fashioned wooden club.\nYet as a blunt weapon, it remains remarkably adept at shattering defenses."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/club.png",
     "retain": false,
     "exhaust": false,
@@ -1486,6 +2488,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "4 [color='ff0000']締め付け[/color] を与える",
     "description": "ある蛇から学んだ技。\nその蛇は混沌茸を食べたことで、自分を一本のロープだと思い込み、目につくものすべてにしつこく巻きつくようになった。",
+    "translations": {
+      "zh": {
+        "name": "紧缠",
+        "detail": "造成 4 [color='ff0000']紧缠[/color]",
+        "description": "从一条蛇身上学来的技艺。那条蛇误食混沌菇后，竟把自己当成了一根绳子，执着地缠住眼前的一切。"
+      },
+      "en": {
+        "name": "Constrict",
+        "detail": "Deal 4 [color='ff0000']Constrict[/color]",
+        "description": "A technique learned from a snake.\nAfter eating a Chaoscap, it somehow mistook itself for a length of rope and became obsessed with wrapping itself around everything in sight."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/constrict.png",
     "retain": false,
     "exhaust": false,
@@ -1507,6 +2521,18 @@ export const CARDS = [
     "detail": "行動カードを使用するたび、欲望を8得る。\n「消滅」",
     "persistent": true,
     "description": "縄を編んで作られた、腰にぴったりと巻き付く衣服。\n身体を動かすたびに肌を擦り、締め付ける感触が次第に強い刺激となっていく。",
+    "translations": {
+      "zh": {
+        "name": "股绳",
+        "detail": "打出行动牌时获得8欲望\n[湮灭]",
+        "description": "由绳编织而成的贴身衣物，紧紧缠绕在腰胯之间。\n随着身体不断活动，绳索与肌肤间的摩擦和压迫也愈发令人难以平静。"
+      },
+      "en": {
+        "name": "Crotch Rope",
+        "detail": "Gain 8 Lust whenever you play an Action card.\n[Purge]",
+        "description": "A garment woven from ropes, wrapped snugly around the hips. \nThe friction and gentle pressure against the skin grow more stimulating with every movement."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/crotch rope.png",
     "retain": false,
     "exhaust": true,
@@ -1529,6 +2555,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']4[/color] ダメージを与える",
     "description": "どこにでもある普通の短剣。\n武器としてより、野外で縄を切るなどの雑用に重宝する。\n旅人は一振り忍ばせておくに越したことはない。",
+    "translations": {
+      "zh": {
+        "name": "匕首",
+        "detail": "造成 [color='ff0000']4[/color] 伤害",
+        "description": "随处可见的普通短剑。\n比起作为武器，在野外割断绳索等杂事时反而更为可靠。\n旅者最好随身携带一把。"
+      },
+      "en": {
+        "name": "Dagger",
+        "detail": "Deal [color='ff0000']4[/color] damage",
+        "description": "A commonplace dagger.\nMore reliable for mundane tasks like cutting rope in the wild than as a true weapon.\nTravelers are wise to keep one close."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/dagger.png",
     "retain": false,
     "exhaust": false,
@@ -1551,6 +2589,18 @@ export const CARDS = [
     "target": "self",
     "detail": "[color='0044ff']5[/color] ブロックを得る",
     "description": "教会で授けられる基礎的な防御の神術。\nこれをつつがなく修めた聖職者のみが、遠く離れた旅路へ赴くことを許される。",
+    "translations": {
+      "zh": {
+        "name": "防御",
+        "detail": "获得 [color='0044ff']5[/color] 护甲",
+        "description": "教会传授的基础防护神术。\n据说只有彻底掌握此术的圣职者，才会被允许踏上远游之旅。"
+      },
+      "en": {
+        "name": "Defend",
+        "detail": "Gain [color='0044ff']5[/color] block",
+        "description": "A fundamental protective miracle taught by the Church.\nIt is said that only clergy who have mastered it are permitted to embark on distant journeys."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/defend.png",
     "retain": false,
     "exhaust": false,
@@ -1570,6 +2620,18 @@ export const CARDS = [
     "target": "self",
     "detail": "カードを 1 枚捨てる\nカードを 3 枚引き",
     "description": "教会で伝授される上級の祈祷神術。\n世俗の雑念を手放して心を澄ませることで、より多くの神の叡智を受け入れる。",
+    "translations": {
+      "zh": {
+        "name": "虔诚",
+        "detail": "弃 1 张牌\n抽 3 张牌",
+        "description": "教会传授的进阶祈祷神术。\n舍弃纷杂的世俗思绪，使心灵归于澄明，从而得以接纳更多来自神明的启示。"
+      },
+      "en": {
+        "name": "Devotion",
+        "detail": "Discard 1 Cards\nDraw 3 cards",
+        "description": "An advanced miracle of faith taught by the Church.\nThrough the surrender of worldly thoughts, the mind is cleared, allowing divine wisdom to flow into it."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/revelation.png",
     "retain": false,
     "exhaust": false,
@@ -1590,6 +2652,18 @@ export const CARDS = [
     "target": "all",
     "detail": "敵全体に[color='ff0000']1[/color]ダメージを与える\n敵全体に3 [color='ff0000']弱体[/color] を与える\n「消費」",
     "description": "コウモリの群れの習性から学んだ技。\n縦横無尽に飛び交う姿と絶え間ない鳴き声が視界と聴覚を乱し、相手は攻撃に集中できなくなる。",
+    "translations": {
+      "zh": {
+        "name": "扰乱",
+        "detail": "对所有敌人造成 [color='ff0000']1[/color] 伤害\n对所有敌人造成 3 [color='ff0000']虚弱[/color]\n[消耗]",
+        "description": "从蝙蝠群的行动中学来的技艺。\n杂乱无章的飞行与此起彼伏的尖啸遮蔽视线、扰乱听觉，令对手难以集中精神发起攻击。"
+      },
+      "en": {
+        "name": "Disturb",
+        "detail": "Deal [color='ff0000']1[/color] damage to all enemies\nDeal 3 [color='ff0000']Weak[/color] to all enemies\n[Exhaust]",
+        "description": "A technique learned from the swarm of bats.\nTheir erratic flight and incessant cries cloud the enemy's vision and hearing, leaving them unable to focus on their attacks."
+      }
+    },
     "icon": "/assets/game/arts/card/disturb.png",
     "retain": false,
     "exhaust": true,
@@ -1611,6 +2685,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']11[/color] ダメージを与える\nカードを 1 枚捨てる\n「消費」",
     "description": "恐慌状態に陥った鹿から学んだ攻撃方法。\n自らの身を顧みずに突進し、敵を傷つけると同時に自分自身も傷つけてしまう。",
+    "translations": {
+      "zh": {
+        "name": "舍身冲撞",
+        "detail": "造成 [color='ff0000']11[/color] 伤害\n弃 1 张牌\n[消耗]",
+        "description": "从应激状态的鹿身上学来的攻击方式。\n不顾自身安危向前冲撞，甚至会在伤及敌人的同时伤害自己。"
+      },
+      "en": {
+        "name": "Double Edge",
+        "detail": "Deal [color='ff0000']11[/color] damage\nDiscard 1 Cards\n[Exhaust]",
+        "description": "An attack learned from a deer in a state of panic.\nIt charges forward without regard for its own safety, injuring itself even as it wounds its enemy."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/double edge.png",
     "retain": false,
     "exhaust": true,
@@ -1624,12 +2710,24 @@ export const CARDS = [
   },
   {
     "id": "duality",
-    "name": "duality",
+    "name": "二面性",
     "type": "SKILL",
     "cost": 0,
     "target": "self",
     "detail": "山札の上から3枚を確認し、1枚を手札に加える。\n「消費」",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "两面性",
+        "detail": "山札の上から3枚を確認し、1枚を手札に加える。\n[消耗]",
+        "description": ""
+      },
+      "en": {
+        "name": "Duality",
+        "detail": "山札の上から3枚を確認し、1枚を手札に加える。\n[Exhaust]",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": true,
@@ -1643,7 +2741,7 @@ export const CARDS = [
   },
   {
     "id": "empower",
-    "name": "empower",
+    "name": "強化",
     "type": "SKILL",
     "cost": 1,
     "target": "self",
@@ -1652,6 +2750,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "强化",
+        "detail": "[咏唱]\n获得 3 [color='ff0000']力量[/color]",
+        "description": ""
+      },
+      "en": {
+        "name": "Empower",
+        "detail": "[Chanting]\nGain 3 [color='ff0000']Strength[/color]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/empower.png",
     "retain": false,
     "exhaust": false,
@@ -1678,6 +2788,18 @@ export const CARDS = [
       "escape"
     ],
     "description": "一時の退却を恥じる必要はない。\n力を温存し、次の機会を待つことこそ賢明な選択だ。",
+    "translations": {
+      "zh": {
+        "name": "逃跑",
+        "detail": "获得 2 [color='ff0000']逃跑[/color]\n[迅捷]",
+        "description": "暂时的退让并不可耻。\n保存实力，等待下一次机会，才是明智之举。"
+      },
+      "en": {
+        "name": "Escape",
+        "detail": "Gain 2 [color='ff0000']Escape[/color]\n[Swift]",
+        "description": "A temporary retreat is nothing to be ashamed of.\nPreserving one's strength and waiting for another opportunity is the wiser choice."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/escape.png",
     "retain": false,
     "exhaust": false,
@@ -1703,6 +2825,18 @@ export const CARDS = [
       "prostration"
     ],
     "description": "正気を失い、あるいは恍惚となった者への厳酷な懲戒。",
+    "translations": {
+      "zh": {
+        "name": "趁危",
+        "detail": "造成 [color='ff0000']6[/color] 伤害\n如果 [color='ff0000']虚脱[/color] 造成三倍伤害",
+        "description": "对失去理智或陷入失神者的严苛惩戒。"
+      },
+      "en": {
+        "name": "Exploit",
+        "detail": "Deal [color='ff0000']6[/color] damage\nTriple if [color='ff0000']Prostration[/color]",
+        "description": "Stern chastisement meted out to those who have lost their senses or fallen into trance."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/exploit.png",
     "retain": false,
     "exhaust": false,
@@ -1724,6 +2858,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "巨鳥から抜け落ちた羽根。先端は深い色合いを帯びている。一見すると地味だが、陽光を受けると鮮やかな色彩を放ち、虹のようにきらめく。",
+    "translations": {
+      "zh": {
+        "name": "羽毛",
+        "detail": "",
+        "description": "巨鸟身上脱落的羽毛，末端呈现深沉的色泽。看似黯淡无光，却会在阳光下折射出绚丽的色彩，宛如虹光流转。"
+      },
+      "en": {
+        "name": "Feather",
+        "detail": "",
+        "description": "A feather shed by the giant bird, its tip a deep, dark hue. Though seemingly dull at first glance, it reveals a dazzling array of colors in the sunlight, shimmering like a rainbow."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/feather.png",
     "retain": false,
     "exhaust": false,
@@ -1747,6 +2893,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "火炎",
+        "detail": "[咏唱]\n对所有敌人造成 10 伤害\n转向星极",
+        "description": ""
+      },
+      "en": {
+        "name": "Fire I",
+        "detail": "[Chanting]\nDeal 10 damage to all enemies\nShift to Astral",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fire_1.png",
     "retain": false,
     "exhaust": false,
@@ -1772,6 +2930,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "烈炎",
+        "detail": "[咏唱]\n对所有敌人造成 15 伤害",
+        "description": ""
+      },
+      "en": {
+        "name": "Fire II",
+        "detail": "[Chanting]\nDeal 15 damage to all enemies",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fire_2.png",
     "retain": false,
     "exhaust": false,
@@ -1794,6 +2964,18 @@ export const CARDS = [
     "target": "self",
     "detail": "手札をすべて捨て、捨てたカード1枚につき[color='0044ff']3[/color]のブロックを得る。",
     "description": "商人が在庫を処分する際に使う手段。\n手持ちの商品をすべて一気に売り払い、今もっとも必要なものと引き換える。",
+    "translations": {
+      "zh": {
+        "name": "甩卖",
+        "detail": "丢弃所有手牌，每张获得[color='0044ff']3[/color]护甲",
+        "description": "商人清理库存时使用的手段。\n将手头的一切货物一股脑卖出，以换取眼前最需要的东西。"
+      },
+      "en": {
+        "name": "Fire Sale",
+        "detail": "Discard your hand. Gain [color='0044ff']3[/color] Armor for each card discarded.",
+        "description": "A tactic used by merchants to clear out their stock.\nSell off everything on hand in one go, in exchange for whatever is needed most."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fire sale.png",
     "retain": false,
     "exhaust": false,
@@ -1816,6 +2998,18 @@ export const CARDS = [
       "fish_soup"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "fish_soup",
+        "detail": "恢复 10\n获得 1 [color='ff0000']鱼肉蔬菜汤[/color]",
+        "description": ""
+      },
+      "en": {
+        "name": "fish_soup",
+        "detail": "Heal 10\nGain 1 [color='ff0000']Fish Soup[/color]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/fish soup.png",
     "retain": false,
     "exhaust": false,
@@ -1839,6 +3033,18 @@ export const CARDS = [
     "detail": "50% 回復\n「消滅」",
     "persistent": true,
     "description": "茨の装飾が施された奇妙な金属瓶。\n中の霊液は空になっても、時が経てば自然と満ちる。",
+    "translations": {
+      "zh": {
+        "name": "灵药瓶",
+        "detail": "恢复 50%\n[湮灭]",
+        "description": "缠绕着荆棘饰纹的奇妙金属瓶。\n瓶中的灵液即使耗尽，也会在一段时间后自行盈满。"
+      },
+      "en": {
+        "name": "Flask of Elixir",
+        "detail": "Heal 50%\n[Purge]",
+        "description": "A curious metal flask bound in thorny filigree.\nEven if depleted, the elixir within will replenish itself after a time."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/flask full.png",
     "retain": false,
     "exhaust": true,
@@ -1859,6 +3065,18 @@ export const CARDS = [
     "target": "self",
     "detail": "休憩で補充",
     "description": "茨の装飾が施された奇妙な金属瓶。\n中の霊液は空になっても、時が経てば自然と満ちる。",
+    "translations": {
+      "zh": {
+        "name": "灵药瓶",
+        "detail": "休憩后充盈",
+        "description": "缠绕着荆棘饰纹的奇妙金属瓶。\n瓶中的灵液即使耗尽，也会在一段时间后自行盈满。"
+      },
+      "en": {
+        "name": "Flask of Elixir",
+        "detail": "Refill after rest",
+        "description": "A curious metal flask bound in thorny filigree.\nEven if depleted, the elixir within will replenish itself after a time."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/flask empty.png",
     "retain": false,
     "exhaust": false,
@@ -1883,6 +3101,18 @@ export const CARDS = [
     ],
     "persistent": true,
     "description": "侵食性を持つ濁った粘液。\n身体の均衡と脚力を蝕み、膝を屈服させる。",
+    "translations": {
+      "zh": {
+        "name": "脆弱粘液",
+        "detail": "造成 [color='ff0000']1[/color] 伤害\n造成 2 [color='ff0000']脆弱[/color]\n[湮灭]",
+        "description": "带有侵蚀性的浑浊粘液。\n会破坏躯体的平衡感与支撑力，令受害者双腿发软，无法稳固站立。"
+      },
+      "en": {
+        "name": "Frail Slime",
+        "detail": "Deal [color='ff0000']1[/color] damage\nDeal 2 [color='ff0000']Frail[/color]\n[Purge]",
+        "description": "A turbid slime imbued with eroding properties.\nIt disrupts balance and weakens the legs, leaving victims unable to stand firmly."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/frail slime.png",
     "retain": false,
     "exhaust": true,
@@ -1898,12 +3128,24 @@ export const CARDS = [
   },
   {
     "id": "free_play",
-    "name": "free_play",
+    "name": "自由行動",
     "type": "SKILL",
     "cost": 1,
     "target": "self",
     "detail": "手札を1枚選ぶ。そのカードのコストをこのターン中0にする。",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "自由行动",
+        "detail": "手札を1枚選ぶ。そのカードのコストをこのターン中0にする。",
+        "description": ""
+      },
+      "en": {
+        "name": "Free Play",
+        "detail": "手札を1枚選ぶ。そのカードのコストをこのターン中0にする。",
+        "description": ""
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": false,
@@ -1923,6 +3165,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "遺跡の鳥の巣で手に入れた贈り物。透き通った宝石の裏には柔らかなリボンが通されている。他の素材と組み合わせれば、精巧な装飾品を作れるかもしれない。",
+    "translations": {
+      "zh": {
+        "name": "宝石",
+        "detail": "",
+        "description": "遗迹鸟巢中得到的礼物。晶莹剔透的宝石背后穿着一条柔软的缎带，或许能与其他材料搭配，制成精巧的饰品。"
+      },
+      "en": {
+        "name": "Gemstone",
+        "detail": "",
+        "description": "A gift found in the ruins' nest. A soft ribbon is threaded through the back of this crystal-clear gemstone. Perhaps it could be combined with other materials to craft a delicate ornament."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/gem.png",
     "retain": false,
     "exhaust": false,
@@ -1942,6 +3196,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "主食として広く用いられる穀物。\n粉に挽けばパンを焼けるほか、そのまま粥にしたり、他の食材と煮込んだりもできる。\n少量でも腹を満たしてくれる。",
+    "translations": {
+      "zh": {
+        "name": "谷物",
+        "detail": "",
+        "description": "常见的主食材料。\n磨成面粉可以烤制面包，也能直接熬粥，或加入其他食材炖煮。\n少量便足以充饥。"
+      },
+      "en": {
+        "name": "Grain",
+        "detail": "",
+        "description": "A staple food that can be ground into flour for baking bread, or cooked into porridge and hearty stews. \nA little goes a long way."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/grain.png",
     "retain": false,
     "exhaust": false,
@@ -1961,6 +3227,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "灰白色の傘が幾重にも重なって生える、ありふれたキノコ。\n柔らかな肉質と穏やかな風味で、旅人の食材としても重宝されている。",
+    "translations": {
+      "zh": {
+        "name": "灰菇",
+        "detail": "",
+        "description": "一种常见的菌类，灰白色的菌盖层层叠叠，形似展开的扇叶。\n菌肉柔软，味道温和，是颇受旅者欢迎的食材。"
+      },
+      "en": {
+        "name": "Graycap",
+        "detail": "",
+        "description": "A common mushroom with pale gray caps that grow in overlapping layers. \nIts tender flesh and mild flavor make it a welcome ingredient in many dishes."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/graycap.png",
     "retain": false,
     "exhaust": false,
@@ -1980,6 +3258,18 @@ export const CARDS = [
     "target": "self",
     "detail": "1 [color='ff0000']衰弱[/color] 回復",
     "description": "ありふれた薬草。\n目立ったものではないが、戦いで疲弊し、限界に達した体にわずかな活力を取り戻させる。",
+    "translations": {
+      "zh": {
+        "name": "药草",
+        "detail": "恢复 1 [color='ff0000']衰弱[/color]",
+        "description": "常见的药草。虽然不起眼，却能帮助久经战斗、濒临极限的身体恢复些许活力。"
+      },
+      "en": {
+        "name": "Herb",
+        "detail": "Heal 1 [color='ff0000']Enfeebled[/color]",
+        "description": "A common medicinal herb.\nThough unremarkable, it can restore a little vitality to a body worn to its limits by battle."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/herb.png",
     "retain": false,
     "exhaust": false,
@@ -2003,6 +3293,18 @@ export const CARDS = [
       "strength"
     ],
     "description": "狼の群れの遠吠えから学んだ技。\n互いを威圧し合うことで、群れでもっとも獰猛な一匹をさらに大胆にさせる。",
+    "translations": {
+      "zh": {
+        "name": "狼嚎",
+        "detail": "获得 1 [color='ff0000']力量[/color]\n所有敌人失去 1 [color='ff0000']力量[/color]\n[消耗]",
+        "description": "从狼群的嚎叫中学来的技艺。\n群狼以此彼此震慑，也令其中最凶猛的一匹更加肆无忌惮。"
+      },
+      "en": {
+        "name": "Howl",
+        "detail": "Gain 1 [color='ff0000']Strength[/color]\nEnemies lose 1 [color='ff0000']Strength[/color]\n[Exhaust]",
+        "description": "A technique learned from the howls of a wolf pack.\nThe wolves use it to intimidate one another, emboldening the fiercest among them to grow ever more reckless."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/howl.png",
     "retain": false,
     "exhaust": true,
@@ -2027,6 +3329,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "冰洁",
+        "detail": "获得 6 护甲\n[咏唱]\n获得 10 护甲\n转向灵极",
+        "description": ""
+      },
+      "en": {
+        "name": "Blizzard I",
+        "detail": "Gain 6 block\n[Chanting]\nGain 10 block\nShift to Umbral",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/ice_1.png",
     "retain": false,
     "exhaust": false,
@@ -2053,6 +3367,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "冰冻",
+        "detail": "抽 1 张牌\n[咏唱]\n获得 8 护甲",
+        "description": ""
+      },
+      "en": {
+        "name": "Blizzard II",
+        "detail": "Draw 1 cards\n[Chanting]\nGain 8 block",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/ice_2.png",
     "retain": false,
     "exhaust": false,
@@ -2077,6 +3403,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']6[/color] ダメージを与える\n攻撃意図の敵に傷害+25%",
     "description": "ボロ布で枝の先に短剣を縛り付けた急ごしらえの短槍。\n間合いを取った突刺が可能で、相手の攻撃の隙を的確に突く。",
+    "translations": {
+      "zh": {
+        "name": "粗制长矛",
+        "detail": "造成 [color='ff0000']6[/color] 伤害\n目标意图为攻击时伤害+25%",
+        "description": "用破布将匕首绑在木枝尽头制成的简易短枪。\n能用于远距离突刺，专挑对手出招时的破绽下手。"
+      },
+      "en": {
+        "name": "Imp. Spear",
+        "detail": "Deal [color='ff0000']6[/color] damage\n+25% if target attacks",
+        "description": "A makeshift spear made by binding a dagger to the end of a branch with rags.\nAllows for long-range thrusts, aimed precisely at openings in an enemy's attack."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/simple spear.png",
     "retain": false,
     "exhaust": false,
@@ -2100,6 +3438,18 @@ export const CARDS = [
     "target": "self",
     "detail": "破損を解除\n鋭利を付与",
     "description": "ありふれた金属鉱石。\n精錬すれば鉄を取り出すことができ、武器の研磨や鍛造、修繕などに用いられる。",
+    "translations": {
+      "zh": {
+        "name": "铁矿石",
+        "detail": "移除破损\n附加锋利",
+        "description": "一种常见的金属矿石。\n经过处理后，可以提炼出铁料，用于打磨、锻造或修补武器。"
+      },
+      "en": {
+        "name": "Iron Ore",
+        "detail": "Remove Broken\nApply Sharp",
+        "description": "A common metal ore.\nOnce processed, it yields iron suitable for sharpening, forging, and repairing weapons."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/iron ore.png",
     "retain": false,
     "exhaust": false,
@@ -2119,6 +3469,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']12[/color] ダメージを与える\n30 淫欲を減らす",
     "description": "相手の最も無防備な急所を狙った容赦のない一撃。\n激しい痛みは、狂乱した敵でさえも、ほんの一瞬だけ正気を取り戻させる。",
+    "translations": {
+      "zh": {
+        "name": "弱点打击",
+        "detail": "造成 [color='ff0000']12[/color] 伤害\n减少 30 欲望",
+        "description": "朝着对手最脆弱的部位发动的狠辣一击。\n剧烈的痛楚足以让陷入狂乱的敌人重新冷静下来，哪怕只有片刻。"
+      },
+      "en": {
+        "name": "Low Blow",
+        "detail": "Deal [color='ff0000']12[/color] damage\nReduce 30 lust",
+        "description": "A vicious strike aimed at an opponent's most vulnerable point.\nThe intense pain can bring even a frenzied foe back to their senses, if only for a moment."
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": false,
@@ -2142,6 +3504,18 @@ export const CARDS = [
       "auto_armor"
     ],
     "description": "活性化した粘液が自動的に集合して形作る防壁。\n自己修復の特性を持ち、壊されても時間を置けば再び形を成す。",
+    "translations": {
+      "zh": {
+        "name": "百变盾",
+        "detail": "获得 3 [color='ff0000']自动装甲[/color]\n[消耗]",
+        "description": "由活性黏液自动汇聚而成的防御屏障。\n拥有自我修复的特性，即使被打碎，一段时间后亦会重新凝结。"
+      },
+      "en": {
+        "name": "Metashield",
+        "detail": "Gain 3 [color='ff0000']Auto armor[/color]\n[Exhaust]",
+        "description": "A protective barrier formed by self-assembling reactive slime.\nPossesses self-repairing traits; even if shattered, it will reform after a time."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/metashield.png",
     "retain": false,
     "exhaust": true,
@@ -2164,6 +3538,18 @@ export const CARDS = [
     "detail": "20の淫欲を受ける\n対象が操作ポストの場合、50の淫欲を与える。",
     "persistent": true,
     "description": "筋肉の動きを操作信号に変え、操作ポストなどを制御する小型駆動装置。信号への干渉でセーフモードを解除でき、防水性にも優れる。\n\n……どう見ても大人のおもちゃじゃない！？",
+    "translations": {
+      "zh": {
+        "name": "微型驱动器",
+        "detail": "受到 20 欲望\n目标为操纵柱时，造成50欲望",
+        "description": "一种精巧的微型驱动装置，能将肌肉收缩转化为指令，操纵控制柱等机械。亦可干扰指令，解除安全模式，且具备优良的防水性能。\n\n……但这怎么看都是情趣玩具吧！？"
+      },
+      "en": {
+        "name": "M-Actuator",
+        "detail": "Gain 20 lust\nIf the target is a Control Pillar, deal 50 Lust.",
+        "description": "A delicate actuator that converts muscle movements into commands to control pillars and other mechanisms. It can disrupt signals to disable Safety Mode and functions underwater.\n\n...Surely, this is nothing more than a sex toy!?"
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/mini actuator.png",
     "retain": false,
     "exhaust": false,
@@ -2185,6 +3571,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']4[/color] ダメージを 2 回与える\n攻撃意図の敵に傷害+25%",
     "description": "湖で見つかった奇妙な刺剣。\n螺旋状の刀身はユニコーンの角にも、水面の波にも似ており、波紋のような護手はまるで流水から形作られたかのようだ。",
+    "translations": {
+      "zh": {
+        "name": "独角兽之剑",
+        "detail": "造成 [color='ff0000']4[/color] 伤害 2 次\n目标意图为攻击时伤害+25%",
+        "description": "从湖中得到的奇异刺剑。剑刃呈螺旋状，既像独角兽的尖角，又如水波般蜿蜒；波纹状的护手，更像是由流水凝成的一般。"
+      },
+      "en": {
+        "name": "Monoceros",
+        "detail": "Deal [color='ff0000']4[/color] damage 2 times\n+25% if target attacks",
+        "description": "A strange rapier found in a lake.\nIts spiral blade resembles both a unicorn's horn and curling waves, while its wave-shaped guard seems almost as though it were formed from flowing water."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/monoceros.png",
     "retain": false,
     "exhaust": false,
@@ -2207,6 +3605,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "独特な斑紋を持つ淡水魚。\n泳ぎは非常に素早く、湖ではよく見かける生き物だ。",
+    "translations": {
+      "zh": {
+        "name": "斑纹鱼",
+        "detail": "",
+        "description": "身上带有独特斑纹的淡水鱼。\n游动起来十分灵活，是湖中常见的生灵。"
+      },
+      "en": {
+        "name": "Mottled Fish",
+        "detail": "",
+        "description": "A freshwater fish marked with distinctive patterns.\nAgile in the water, it is a common sight in the lake."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/mottled_fish.png",
     "retain": false,
     "exhaust": false,
@@ -2231,6 +3641,18 @@ export const CARDS = [
       "mushroom_stew"
     ],
     "description": "キノコ、野菜、穀物をじっくり煮込んだ滋味深い料理。\n体力を回復させるだけでなく、その豊かな滋養は一時的に体の活力を高めてくれるようだ。",
+    "translations": {
+      "zh": {
+        "name": "蘑菇炖菜",
+        "detail": "恢复 10\n获得 1 [color='ff0000']蘑菇炖菜[/color]",
+        "description": "将蘑菇、野菜与谷物一同炖煮的浓厚料理。\n丰富的滋味不仅能恢复体力，其中蕴含的养分似乎还能让身体暂时焕发出更多活力。"
+      },
+      "en": {
+        "name": "Mush. Stew",
+        "detail": "Heal 10\nGain 1 [color='ff0000']Mushroom Stew[/color]",
+        "description": "A hearty stew of mushrooms, greens, and grains.\nIts rich, earthy nourishment restores strength and lends the body a little more vitality than usual."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/mushroom stew.png",
     "retain": false,
     "exhaust": false,
@@ -2252,6 +3674,18 @@ export const CARDS = [
     "target": "self",
     "detail": "5 回復\n30の淫欲を受ける\n「消費」",
     "description": "花々から集められた甘い蜜。\n芳しい香りと濃厚な甘みは体を優しく癒やし、わずかな活力を取り戻させるが、その陶酔を誘う味わいは、心の奥底にある欲望をも呼び覚ます。",
+    "translations": {
+      "zh": {
+        "name": "花蜜",
+        "detail": "恢复 5\n受到 30 欲望\n[消耗]",
+        "description": "从花朵中采集的甘甜蜜液。\n馥郁的香气与浓厚的甜味能稍稍滋养身体、恢复些许活力，但那令人沉醉的滋味，似乎也会唤起内心深处的某种渴望。"
+      },
+      "en": {
+        "name": "Nectar",
+        "detail": "Heal 5\nGain 30 lust\n[Exhaust]",
+        "description": "A sweet nectar gathered from flowers. \nIts delicate fragrance and rich sweetness soothe the body and restore a little strength, though its intoxicating taste stirs something deeper within."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/nectar.png",
     "retain": false,
     "exhaust": true,
@@ -2276,6 +3710,18 @@ export const CARDS = [
     ],
     "persistent": true,
     "description": "甘酸っぱく栄養豊富な赤い果実。\n体内に眠る力を呼び覚ますだけでなく、熟練の薬師の手にかかれば貴重な薬草ともなる。",
+    "translations": {
+      "zh": {
+        "name": "灯笼果",
+        "detail": "获得 1 [color='ff0000']灯笼果[/color]",
+        "description": "酸甜多汁的红色果实，富含养份。\n不仅能迅速唤起体内的活力，在经验丰富的药剂师手中也是不可多得的药材。"
+      },
+      "en": {
+        "name": "Physalis",
+        "detail": "Gain 1 [color='ff0000']Physalis[/color]",
+        "description": "A juicy, tart red berry rich in nourishment.\nIt invigorates the body instantly, and serves as a prized ingredient among skilled herbalists."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/groundcherry.png",
     "retain": false,
     "exhaust": false,
@@ -2299,6 +3745,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']14[/color] ダメージを与える\nブロックを持つ敵に傷害+50%",
     "description": "鉱石を掘り出したり、障害物を破壊したりするための道具。\n重く扱いづらいが、野外の探索では非常に役立つ。",
+    "translations": {
+      "zh": {
+        "name": "十字镐",
+        "detail": "造成 [color='ff0000']14[/color] 伤害\n目标拥有护甲时伤害+50%",
+        "description": "用于挖掘矿石与破坏障碍物的工具。\n虽然沉重而笨拙，但在野外探索时相当实用。"
+      },
+      "en": {
+        "name": "Pickaxe",
+        "detail": "Deal [color='ff0000']14[/color] damage\n+50% if target has block",
+        "description": "A tool used for mining ore and breaking through obstacles.\nHeavy and cumbersome, yet highly useful when exploring the wilds."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/pickaxe.png",
     "retain": false,
     "exhaust": false,
@@ -2325,6 +3783,18 @@ export const CARDS = [
       "piteous"
     ],
     "description": "言葉など必要とせず、愛らしく可憐な姿だけで同情を誘う。\n傷つけられてさえ、周囲の敵に哀れみを抱かせる。",
+    "translations": {
+      "zh": {
+        "name": "楚楚可怜",
+        "detail": "获得 5 [color='ff0000']楚楚可怜[/color]\n[消耗]",
+        "description": "无需刻意言语，仅凭惹人怜爱的模样便能博得同情。\n即使受到伤害，也会让周围的敌人心生怜惜。"
+      },
+      "en": {
+        "name": "Piteous",
+        "detail": "Gain 5 [color='ff0000']Piteous[/color]\n[Exhaust]",
+        "description": "Without a word, a pitiable appearance alone is enough to inspire sympathy.\nEven when hurt, it stirs pity in all enemies nearby."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/piteous.png",
     "retain": false,
     "exhaust": true,
@@ -2348,6 +3818,18 @@ export const CARDS = [
       "plume"
     ],
     "description": "巨鳥の羽根と狼の毛、宝石から作られた精巧な装飾品。\n飛ぶ鳥のしなやかさ、獣の野性、人の知恵をひとつにしたその姿には、どこか守護の力が宿っているように感じられる。",
+    "translations": {
+      "zh": {
+        "name": "羽饰",
+        "detail": "获得 3 [color='ff0000']羽饰[/color]\n[消耗]",
+        "description": "以巨鸟的羽毛、狼毛与宝石制成的精巧饰品。将飞鸟的灵动、野兽的野性与人类的巧思融为一体，仿佛蕴藏着某种守护之力。"
+      },
+      "en": {
+        "name": "Plume",
+        "detail": "Gain 3 [color='ff0000']Plume[/color]\n[Exhaust]",
+        "description": "An exquisite ornament crafted from a great bird's feather, wolf fur, and a gemstone. It combines the grace of a bird in flight, the wildness of a beast, and the ingenuity of humankind, as if imbued with a subtle protective power."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/plume.png",
     "retain": false,
     "exhaust": true,
@@ -2368,6 +3850,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "何者かによって残された謎めいた魔印。\n何かを奪い取る力が秘められているようだが、その真の用途はまだ分からない。",
+    "translations": {
+      "zh": {
+        "name": "「掠夺」",
+        "detail": "",
+        "description": "不知由何人留下的神秘魔印。\n其中似乎蕴藏着某种夺取之力，却还无法理解其真正的用途。"
+      },
+      "en": {
+        "name": "[Plunder]",
+        "detail": "",
+        "description": "A mysterious magic seal left behind by an unknown hand.\nIt seems to hold the power to take what belongs to others, though its true purpose remains unclear."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/[plunder].png",
     "retain": false,
     "exhaust": false,
@@ -2390,6 +3884,18 @@ export const CARDS = [
       "tears_of_denial"
     ],
     "description": "失われた手記に記されていた郷土料理。\n川魚の内臓を果物やハーブとともに漬け込んで発酵させ、香辛料で仕上げるという。その不味さは、死者さえ一口で息を吹き返すほどだとされる。",
+    "translations": {
+      "zh": {
+        "name": "奇味奇",
+        "detail": "获得 1 [color='ff0000']泪滴[/color]",
+        "description": "一份遗落的笔记中记载的地方料理。\n将淡水鱼的内脏与果物、药草一同腌制发酵，再拌入香辛料。据说其难吃到让人死去活来。"
+      },
+      "en": {
+        "name": "Polalapo",
+        "detail": "Gain 1 [color='ff0000']Tears[/color]",
+        "description": "A local dish recorded in a lost note.\nThe viscera of freshwater fish is pickled and fermented with fruits and herbs, then seasoned with spices. It is said to be so distasteful that even the fallen could be brought back by taking a bite of it."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/polalapo.png",
     "retain": false,
     "exhaust": false,
@@ -2413,6 +3919,18 @@ export const CARDS = [
       "scales"
     ],
     "description": "鱗甲獣の防御姿勢から学んだ技。\n鱗を逆立てて体に力を込めることで、天然の防壁を作り出し、迫り来る攻撃を受け流して衝撃を和らげる。",
+    "translations": {
+      "zh": {
+        "name": "竖鳞",
+        "detail": "获得 5 [color='ff0000']鳞甲[/color]\n[消耗]",
+        "description": "从鳞甲兽的防御姿态中学来的技艺。\n通过竖起鳞片并绷紧身体，形成一道天然的屏障，抵挡来袭的攻击，减轻所受到的冲击。"
+      },
+      "en": {
+        "name": "Raise Scale",
+        "detail": "Gain 5 [color='ff0000']Scales[/color]\n[Exhaust]",
+        "description": "A technique learned from the pangolin's defensive stance. \nBy raising its scales and bracing its body, it forms a natural barrier that turns aside incoming blows and lessens their impact."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/raise scales.png",
     "retain": false,
     "exhaust": true,
@@ -2433,6 +3951,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "守るべき人はとうに逝き、私は今もなお生きている。\n待つべき人は未だ来たらず、私はすでに朽ち果てた。",
+    "translations": {
+      "zh": {
+        "name": "「誓言」",
+        "detail": "",
+        "description": "誓死守护之人已然逝去，我却苟活于世；\n苦苦等待之人尚未归来，我却已然长眠。"
+      },
+      "en": {
+        "name": "[Resolve]",
+        "detail": "",
+        "description": "The one I swore to protect is gone, yet I still draw breath. \nThe one I have long awaited has yet to come, yet I am already dust."
+      }
+    },
     "icon": "",
     "retain": false,
     "exhaust": false,
@@ -2452,6 +3982,18 @@ export const CARDS = [
     "target": "self",
     "detail": "カードを 3 枚引き\nカードを 2 枚捨てる\n「消費」",
     "description": "神聖なる意志からのささやかな啓示。\n得失は未だ定まらず、禍福もまた知る由もない。",
+    "translations": {
+      "zh": {
+        "name": "神启",
+        "detail": "抽 3 张牌\n弃 2 张牌\n[消耗]",
+        "description": "来自神圣意志的短暂启示。\n得失未定，祸福难知。"
+      },
+      "en": {
+        "name": "Revelation",
+        "detail": "Draw 3 cards\nDiscard 2 Cards\n[Exhaust]",
+        "description": "A brief glimpse of divine will.\nGain and loss remain uncertain; fortune and calamity, unknown."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/revelation.png",
     "retain": false,
     "exhaust": true,
@@ -2473,6 +4015,18 @@ export const CARDS = [
     "detail": "行動使用不可\n「消滅」",
     "persistent": true,
     "description": "丈夫で扱いやすいロープ。\n登攀や物の固定に使えるほか、必要とあらば対象を拘束することもできる。",
+    "translations": {
+      "zh": {
+        "name": "绳索",
+        "detail": "不能使用行动\n[湮灭]",
+        "description": "结实耐用的绳索。\n既能用于攀爬和固定，也能在必要时捆缚目标。"
+      },
+      "en": {
+        "name": "Rope",
+        "detail": "Cannot play Action\n[Purge]",
+        "description": "A sturdy, durable length of rope.\nUseful for climbing and securing things, and for restraining targets when necessary."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/rope.png",
     "retain": false,
     "exhaust": true,
@@ -2495,6 +4049,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "磨かれていない天然の宝石。表面は粗いものの、内側には鮮やかな色がほのかに覗く。\n光を受けてきらきらと輝き、思わず見入ってしまう。",
+    "translations": {
+      "zh": {
+        "name": "宝石原石",
+        "detail": "",
+        "description": "未经打磨的天然宝石，外表粗糙，却隐约透出绚丽的色彩。\n在光线下闪闪发亮，令人忍不住多看几眼。"
+      },
+      "en": {
+        "name": "Rough Gem",
+        "detail": "",
+        "description": "An uncut gemstone, rough on the outside but hinting at brilliant colors within.\nIt sparkles beautifully in the light, hard to look away from."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/rough_gem.png",
     "retain": false,
     "exhaust": false,
@@ -2517,6 +4083,18 @@ export const CARDS = [
       "salad"
     ],
     "description": "新鮮な野菜を使った素朴な料理。\nさっぱりとして食べやすく、わずかな活力を取り戻せる。含まれる自然の滋養は、ほかの食べ物から得られる栄養も体に行き渡りやすくするようだ。",
+    "translations": {
+      "zh": {
+        "name": "沙拉",
+        "detail": "恢复 4\n获得 1 [color='ff0000']沙拉[/color]",
+        "description": "以新鲜野菜制成的简单料理。\n清爽可口，能稍稍恢复体力。其中的天然养分似乎还能让身体更好地吸收其他滋养。"
+      },
+      "en": {
+        "name": "Salad",
+        "detail": "Heal 4\nGain 1 [color='ff0000']Salad[/color]",
+        "description": "A simple dish of fresh greens.\nLight and refreshing, it restores a little vigor. Its wholesome ingredients also seem to help the body make better use of nourishment."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/salad.png",
     "retain": false,
     "exhaust": false,
@@ -2538,6 +4116,18 @@ export const CARDS = [
     "target": "self",
     "detail": "服装を修復する",
     "description": "衣服を繕うための裁縫道具。旅路で擦り切れたり、破れたりした衣服を修復できる。",
+    "translations": {
+      "zh": {
+        "name": "缝纫套装",
+        "detail": "修复服装",
+        "description": "用于缝补衣物的针线工具，能够修复旅途中磨损与撕裂的衣料。"
+      },
+      "en": {
+        "name": "Sewing Kit",
+        "detail": "Repair clothing",
+        "description": "A set of needles and thread for mending clothes, used to repair garments worn and torn on the road."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/sewing_kit.png",
     "retain": false,
     "exhaust": false,
@@ -2558,6 +4148,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']4[/color] ダメージを与える",
     "description": "門番が携えていた短剣。\n見た目には特筆すべき点はないが、刃の欠け痕は無声の殺戮を物語っている。",
+    "translations": {
+      "zh": {
+        "name": "小刀",
+        "detail": "造成 [color='ff0000']4[/color] 伤害",
+        "description": "曾属于守门人的短剑。\n外观毫无异样，但剑刃上残存的凹痕，似乎诉说着某些无声的杀戮。"
+      },
+      "en": {
+        "name": "Shiv",
+        "detail": "Deal [color='ff0000']4[/color] damage",
+        "description": "A dagger once belonging to a gatekeeper.\\sisterremarkable in appearance, yet the notched blade seems to speak of silent slaughter."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/shiv.png",
     "retain": false,
     "exhaust": false,
@@ -2579,6 +4181,18 @@ export const CARDS = [
     "target": "self",
     "detail": "カードを 3 枚引き",
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "速览",
+        "detail": "抽 3 张牌",
+        "description": ""
+      },
+      "en": {
+        "name": "Skim",
+        "detail": "Draw 3 cards",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/skim.png",
     "retain": false,
     "exhaust": false,
@@ -2599,6 +4213,18 @@ export const CARDS = [
     "detail": "「消滅」",
     "persistent": true,
     "description": "体にへばりつく粘ついた液体。甘ったるい匂いを放つ。\n噂では、これを珍味に仕立て上げる者もいるという。",
+    "translations": {
+      "zh": {
+        "name": "粘液",
+        "detail": "[湮灭]",
+        "description": "附着在身上的黏糊糊液体，散发着甜腻的气味。\n传闻，有人能将其制成珍馐。"
+      },
+      "en": {
+        "name": "Slimed",
+        "detail": "[Purge]",
+        "description": "A sticky fluid clinging to the body, giving off a sickly sweet scent.\nRumor has it that some manage to prepare it into a delicacy."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/slimed.png",
     "retain": false,
     "exhaust": true,
@@ -2618,6 +4244,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "20 淫欲を減らす",
     "description": "優しい言葉と穏やかな慰めが、ざわついた心を少しずつ静めていく。",
+    "translations": {
+      "zh": {
+        "name": "安抚",
+        "detail": "减少 20 欲望",
+        "description": "温柔的话语与轻柔的抚慰，能让躁动的心绪渐渐平静下来。"
+      },
+      "en": {
+        "name": "Soothe",
+        "detail": "Reduce 20 lust",
+        "description": "Gentle words and tender comfort can gradually calm a troubled heart."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/soothe.png",
     "retain": false,
     "exhaust": false,
@@ -2638,6 +4276,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']10[/color] ダメージを与える\n[color='0044ff']5[/color] ブロックを得る",
     "description": "長い柄と鋭い穂先を備えた武器。\n距離を保ったまま攻撃できる。",
+    "translations": {
+      "zh": {
+        "name": "长矛",
+        "detail": "造成 [color='ff0000']10[/color] 伤害\n获得 [color='0044ff']5[/color] 护甲",
+        "description": "以长柄与锋利枪头制成的武器。\n能够在保持距离的情况下发动攻击。"
+      },
+      "en": {
+        "name": "Spear",
+        "detail": "Deal [color='ff0000']10[/color] damage\nGain [color='0044ff']5[/color] block",
+        "description": "A weapon with a long shaft and a sharp spearhead.\nAllows attacks to be made while keeping one's distance."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/spear.png",
     "retain": false,
     "exhaust": false,
@@ -2660,6 +4310,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']2[/color] ダメージを 4 回与える\n「消費」",
     "description": "トビウオの群れから学んだ技。\n次々と水面を飛び出し、弧を描いて空を舞う魚たちが、飛沫を散らしながら標的へと立て続けにぶつかっていく。",
+    "translations": {
+      "zh": {
+        "name": "飞溅",
+        "detail": "造成 [color='ff0000']2[/color] 伤害 4 次\n[消耗]",
+        "description": "从飞鱼群的习性中学来的技艺。\n飞鱼接连破水而出，在空中划过一道道弧线，随后如浪潮般接连撞向目标，激起大片水花。"
+      },
+      "en": {
+        "name": "Splash",
+        "detail": "Deal [color='ff0000']2[/color] damage 4 times\n[Exhaust]",
+        "description": "A technique learned from a school of flying fish.\nThey burst from the water one after another, soaring through the air before crashing into their target in a flurry of splashes."
+      }
+    },
     "icon": "/assets/game/arts/card/splash.png",
     "retain": false,
     "exhaust": true,
@@ -2680,6 +4342,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']5[/color] ダメージを与える",
     "description": "細く硬い枝。\nまともな武器とは呼べないが、振るってみると意外なほど手に馴染む。",
+    "translations": {
+      "zh": {
+        "name": "木枝",
+        "detail": "造成 [color='ff0000']5[/color] 伤害",
+        "description": "细长而坚硬的树枝。\n虽然称不上像样的武器，但挥舞起来意外地称手。"
+      },
+      "en": {
+        "name": "Stick",
+        "detail": "Deal [color='ff0000']5[/color] damage",
+        "description": "A slender, rigid branch.\nHardly a proper weapon, yet surprisingly nimble in hand."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/stick.png",
     "retain": false,
     "exhaust": false,
@@ -2704,6 +4378,18 @@ export const CARDS = [
       "surecast"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "沉稳咏唱",
+        "detail": "获得 1 [color='ff0000']沉稳咏唱[/color]\n[迅捷]",
+        "description": ""
+      },
+      "en": {
+        "name": "Surecast",
+        "detail": "Gain 1 [color='ff0000']Surecast[/color]\n[Swift]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/surecast.png",
     "retain": false,
     "exhaust": false,
@@ -2727,6 +4413,18 @@ export const CARDS = [
       "swiftcast"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "即刻咏唱",
+        "detail": "获得 1 [color='ff0000']即刻咏唱[/color]\n[迅捷]",
+        "description": ""
+      },
+      "en": {
+        "name": "Swiftcast",
+        "detail": "Gain 1 [color='ff0000']Swiftcast[/color]\n[Swift]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/swiftcast.png",
     "retain": false,
     "exhaust": false,
@@ -2748,6 +4446,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']8[/color] ダメージを与える",
     "description": "標準的な直剣。",
+    "translations": {
+      "zh": {
+        "name": "长剑",
+        "detail": "造成 [color='ff0000']8[/color] 伤害",
+        "description": "标准的直剑。"
+      },
+      "en": {
+        "name": "Sword",
+        "detail": "Deal [color='ff0000']8[/color] damage",
+        "description": "A standard straight sword."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/sword.png",
     "retain": false,
     "exhaust": false,
@@ -2773,6 +4483,18 @@ export const CARDS = [
       "chanting"
     ],
     "description": "",
+    "translations": {
+      "zh": {
+        "name": "闪雷",
+        "detail": "[咏唱]\n获得 7 [color='ff0000']云砧[/color]",
+        "description": ""
+      },
+      "en": {
+        "name": "Thunder",
+        "detail": "[Chanting]\nGain 7 [color='ff0000']Thunderhead[/color]",
+        "description": ""
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/thunder.png",
     "retain": false,
     "exhaust": false,
@@ -2796,6 +4518,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "野草の見分けは、そう簡単ではない。\n食べられるものを見極めるには、野外での経験がそれなりに必要となる。\n単独で煮るほか、粥やスープの具材にも使える。",
+    "translations": {
+      "zh": {
+        "name": "野菜",
+        "detail": "",
+        "description": "野菜的种类繁多，并非都能轻易辨认。\n想要分清哪些可以食用，需要积累相当丰富的野外生存经验。\n既可以单独烹煮，也能用来熬粥或煮汤。"
+      },
+      "en": {
+        "name": "Vegetable",
+        "detail": "",
+        "description": "Wild greens are not always easy to tell apart. \nKnowing which ones are safe to eat takes a fair amount of experience in the wild. \nThey can be boiled into soup or porridge, or cooked on their own."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/vegetable.png",
     "retain": false,
     "exhaust": false,
@@ -2815,6 +4549,18 @@ export const CARDS = [
     "target": "self",
     "detail": "30% 回復",
     "description": "穀物と野菜を煮込んだあっさりとした粥。\n胃に優しく、その穏やかな滋養は、体の状態に応じて必要な力を補ってくれるようだ。",
+    "translations": {
+      "zh": {
+        "name": "蔬菜粥",
+        "detail": "恢复 30%",
+        "description": "以谷物与野菜熬煮而成的清淡粥食。\n温和易于消化，能够根据身体的状况，补充所需的养分。"
+      },
+      "en": {
+        "name": "Veg. Porr.",
+        "detail": "Heal 30%",
+        "description": "A mild porridge cooked with grains and greens.\nEasy on the stomach, its gentle nourishment seems to restore the body in proportion to its needs."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/vegetable porridge.png",
     "retain": false,
     "exhaust": false,
@@ -2837,6 +4583,18 @@ export const CARDS = [
     "detail": "[color='ff0000']1[/color] ダメージを与える\n2 [color='ff0000']弱体[/color] を与える\n「消滅」",
     "persistent": true,
     "description": "麻痺毒を孕んだ特殊な分泌液。\n肌に触れると急速に筋肉へ浸透し、全身の力を奪い去って武器を握ることすら困難にさせる。",
+    "translations": {
+      "zh": {
+        "name": "虚弱粘液",
+        "detail": "造成 [color='ff0000']1[/color] 伤害\n造成 2 [color='ff0000']虚弱[/color]\n[湮灭]",
+        "description": "带有麻痹毒性的特殊分泌物。\n一旦接触皮肤便会迅速渗入肌肉，令人全身酸软无力，难以提起武器。"
+      },
+      "en": {
+        "name": "Weak Slime",
+        "detail": "Deal [color='ff0000']1[/color] damage\nDeal 2 [color='ff0000']Weak[/color]\n[Purge]",
+        "description": "A specialized secretion laced with paralytic toxin.\nUpon contact with skin, it quickly seeps into muscle, leaving one too feeble to hold a weapon."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/weak slime.png",
     "retain": false,
     "exhaust": true,
@@ -2859,6 +4617,18 @@ export const CARDS = [
     "detail": "鋭利、鈍化を解除",
     "persistent": true,
     "description": "刃物の手入れに用いられる粗い砥石。\n鈍刃を蘇らせることもできれば、逆に鋭利な刃を潰してしまうこともある。",
+    "translations": {
+      "zh": {
+        "name": "砥石",
+        "detail": "移除 锐利、钝化",
+        "description": "用于保养兵刃的粗粝打磨石。\n能让钝刃恢复锋利，也能反过来将锋利的刀刃磨钝。"
+      },
+      "en": {
+        "name": "Whetstone",
+        "detail": "Remove blunt, sharp",
+        "description": "A coarse stone used for weapon maintenance.\nIt can restore a dull blade to sharpness, or conversely, dull a fine edge."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/whetstone.png",
     "retain": false,
     "exhaust": false,
@@ -2878,6 +4648,18 @@ export const CARDS = [
     "target": "self",
     "detail": "",
     "description": "狼から抜け落ちた粗く硬い毛。\n野性味のある匂いを漂わせ、群れの温もりがまだ残っているかのようだ。",
+    "translations": {
+      "zh": {
+        "name": "狼毛",
+        "detail": "",
+        "description": "狼身上脱落的粗硬毛发。\n带着野性的气息，似乎仍残留着狼群的温度。"
+      },
+      "en": {
+        "name": "Wolf Fur",
+        "detail": "",
+        "description": "Coarse, stiff fur shed by wolves. \nIt carries a wild scent, as though the warmth of the pack still lingers within it."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/wolf fur.png",
     "retain": false,
     "exhaust": false,
@@ -2898,6 +4680,18 @@ export const CARDS = [
     "target": "enemy",
     "detail": "[color='ff0000']1[/color] ダメージを与える",
     "description": "腐り果てた古い木剣。朽ちた刀身は地面に突き立ち、十字の鍔は墓標のよう。\n幾度となく振るわれた痕跡が残り、今もなお、使い手の素早い連続斬りが目に浮かぶようだ。",
+    "translations": {
+      "zh": {
+        "name": "木剑",
+        "detail": "造成 [color='ff0000']1[/color] 伤害",
+        "description": "一柄腐朽的木剑，残破的剑身插在地里，十字形的剑格宛如一块墓碑。\n剑身上遍布经年累月的练习痕迹，仿佛仍能看见持剑之人挥舞它的身影。"
+      },
+      "en": {
+        "name": "Woodsword",
+        "detail": "Deal [color='ff0000']1[/color] damage",
+        "description": "An old wooden sword, rotted and buried in the earth like a grave marker. \nIts worn surface bears the marks of countless hours of practice. Though its wielder is long gone, the memory of those swift, crossing swings still lingers."
+      }
+    },
     "icon": "/assets/game/arts/card/portrait/woodsword.png",
     "retain": false,
     "exhaust": false,
@@ -2912,6 +4706,142 @@ export const CARDS = [
     }
   }
 ] satisfies CardDefinition[]
+
+export const REFERENCE_NAMES = {
+  "WAYWARD": {
+    "zh": "纨绔青年",
+    "en": "Wayward Young Man"
+  },
+  "MERCENARY": {
+    "zh": "佣兵",
+    "en": "Mercenary"
+  },
+  "DEER": {
+    "zh": "鹿",
+    "en": "Deer"
+  },
+  "UNICORN_SPIRIT": {
+    "zh": "独角兽之灵",
+    "en": "Unicorn Spirit"
+  },
+  "WOLF": {
+    "zh": "狼",
+    "en": "Wolf"
+  },
+  "WOLVES": {
+    "zh": "狼群",
+    "en": "Wolves"
+  },
+  "SNAKE": {
+    "zh": "蛇",
+    "en": "Snake"
+  },
+  "UNICORN": {
+    "zh": "独角兽",
+    "en": "Unicorn"
+  },
+  "RIFLEBIRD": {
+    "zh": "风鸟‌",
+    "en": "Riflebird"
+  },
+  "PANGOLIN": {
+    "zh": "鳞甲兽",
+    "en": "Pangolin"
+  },
+  "CRYSTAL_SPIRITS": {
+    "zh": "结晶灵",
+    "en": "Crystal Spirits"
+  },
+  "BAT": {
+    "zh": "蝙蝠",
+    "en": "Bat"
+  },
+  "FLYING_FISH": {
+    "zh": "飞鱼",
+    "en": "Flying Fish"
+  },
+  "ROPEMAN": {
+    "zh": "绳人",
+    "en": "Ropeman"
+  },
+  "BANDANA_MEN": {
+    "zh": "头巾男们",
+    "en": "Bandana Men"
+  },
+  "OLD_BANDANA_MAN": {
+    "zh": "老头巾男",
+    "en": "Old Bandana Man"
+  },
+  "VINE": {
+    "zh": "藤蔓",
+    "en": "Vine"
+  },
+  "BEAR": {
+    "zh": "熊",
+    "en": "Bear"
+  },
+  "GOAT": {
+    "zh": "羊",
+    "en": "Goat"
+  },
+  "KEEPER": {
+    "zh": "守护者",
+    "en": "Keeper"
+  }
+}
+
+export const REFERENCE_TRINKETS = {
+  "blindfold": {
+    "zh": {
+      "name": "蒙眼布",
+      "description": "回合开始获得1能量，无法看见敌人意图，受到50%额外欲望"
+    },
+    "en": {
+      "name": "Blindfold",
+      "description": "Gain 1 extra energy at the start of each turn.You no longer see enemy intents.Take 50% more Lust."
+    }
+  },
+  "coin_of_misfortune": {
+    "zh": {
+      "name": "厄运硬币",
+      "description": "第一个回合开始时，弃一张手牌"
+    },
+    "en": {
+      "name": "Coin of Misfortune",
+      "description": "At the start of the first turn, discard 1 card from your hand."
+    }
+  },
+  "rope_armor": {
+    "zh": {
+      "name": "绳衣",
+      "description": "抽到绳时获得5护甲，打出行动牌时获得5欲望"
+    },
+    "en": {
+      "name": "Rope Armor",
+      "description": "Gain 5 Armor whenever you draw a Rope. Gain 5 Lust whenever you play an Action card."
+    }
+  },
+  "slime_core": {
+    "zh": {
+      "name": "史莱姆核心",
+      "description": "回合结束时每张粘液提供3护甲，且不再丢弃粘液"
+    },
+    "en": {
+      "name": "Slime Core",
+      "description": "Gain 3 block each Slimed in hand and Slimed won't be discarded at the end of trun."
+    }
+  },
+  "wolf_bracelet": {
+    "zh": {
+      "name": "狼牙手链",
+      "description": "战斗开始时，受到1伤害，获得2力量"
+    },
+    "en": {
+      "name": "Wolf Bracelet",
+      "description": "At the start of the battle, take 1 damage and gain 2 Strength."
+    }
+  }
+}
 
 export const CARD_COUNT = CARDS.length
 export const IMPLEMENTED_CARD_COUNT = CARDS.filter((card) => card.canPlay).length

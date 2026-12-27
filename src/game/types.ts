@@ -33,7 +33,11 @@ export type CardEffect = {
   exhaustStacks?: number
 }
 
+export type Locale = 'ja' | 'zh' | 'en'
+export type Translations<T> = Partial<Record<Locale, Partial<T>>>
+
 export type CardDefinition = {
+  translations?: Translations<Pick<CardDefinition, 'name' | 'detail' | 'description'>>
   source?: string
   sound?: string
   conditionSound?: string
@@ -61,6 +65,7 @@ export type CardDefinition = {
 export type CardInstance = CardDefinition & { uid: string; turnCost?: number; drawCount?: number }
 
 export type TraitDefinition = {
+  translations?: Translations<Pick<TraitDefinition, 'name' | 'tooltip'>>
   icon?: { src: string; x: number; y: number }
   id: string
   name: string
@@ -191,6 +196,7 @@ export type CardChoice = {
 )
 
 export type BattleState = {
+  locale: Locale
   generatedEnemyCards?: number
   startingDeckIds?: readonly string[]
   dialogue?: (DialogueLine & { id: number })[]
@@ -206,7 +212,7 @@ export type BattleState = {
   exhaustPile: CardInstance[]
   turn: number
   status: 'active' | 'victory' | 'defeat' | 'escape'
-  log: string
+  log: { kind: 'start' } | { kind: 'played'; name: string } | { kind: 'turn'; turn: number }
   chanting: Array<{ card: CardDefinition; targetIds: string[] }>
 }
 
