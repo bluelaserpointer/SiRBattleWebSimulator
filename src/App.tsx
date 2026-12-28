@@ -11,7 +11,7 @@ import { useBattleSounds } from './game/useBattleSounds'
 import { getStartingHp, getStartingLust, isStartingStatMax, MAX_STARTING_STAT, normalizePlayerSetup, PLAYER_SETUP_DEFAULTS } from './game/playerSetup'
 import type { PlayerSetup } from './game/playerSetup'
 import { LocaleContext, useLocale } from './locale'
-import { isLocale, locales, localize, LocalizedError } from './data/localization'
+import { isLocale, locales, localize, LocalizedError, preferredLocale } from './data/localization'
 import { localizeReferenceEncounter, localizeReferenceTrinket, referenceEnemyName } from './data/referenceLocalization'
 import type { Locale } from './game/types'
 import './App.css'
@@ -118,15 +118,17 @@ function App() {
   const [locale, setLocale] = useState<Locale>(() => {
     try {
       const saved = localStorage.getItem('sir-sandbox-locale')
-      return isLocale(saved) ? saved : 'ja'
-    } catch {
-      return 'ja'
-    }
+      if (isLocale(saved)) return saved
+    } catch { /* Use browser preferences. */ }
+    return preferredLocale([...navigator.languages, navigator.language])
   })
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-Hans' : locale
-    try { localStorage.setItem('sir-sandbox-locale', locale) } catch { /* Use the current session's selection. */ }
   }, [locale])
+  const selectLocale = (next: Locale) => {
+    setLocale(next)
+    try { localStorage.setItem('sir-sandbox-locale', next) } catch { /* Use the current session's selection. */ }
+  }
   const [trinkets, setTrinkets] = useState<string[]>(() => {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem('sir-sandbox-trinkets') ?? '[]')
@@ -209,7 +211,7 @@ function App() {
   const deck = useMemo(() => makeDeck(deckIds, playableById), [deckIds, playableById])
 
   return (
-    <LocaleContext.Provider value={{ locale, setLocale }}>
+    <LocaleContext.Provider value={{ locale, setLocale: selectLocale }}>
       <main className="app-shell">
         {scene === 'title' && <TitleScreen onNavigate={setScene} />}
         {scene === 'deck' && <DeckScene deck={deck} ids={deckIds} catalog={catalog} setDeckIds={setDeckIds} onNavigate={setScene} />}
