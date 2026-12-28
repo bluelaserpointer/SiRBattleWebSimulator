@@ -39,7 +39,7 @@ export type EncounterMod = {
   trinkets: ModTrinket[]
 }
 
-export type InstalledMod = { pack: EncounterMod; archive: Blob; images: ReadonlyMap<string, string>; enabled: boolean }
+export type InstalledMod = { pack: EncounterMod; archive: Blob; images: ReadonlyMap<string, string>; enabled: boolean; project?: true }
 
 // Change this in a Remix that defines its own engine compatibility contract.
 export const MOD_ENGINE_ID = 'sir-battle-web'

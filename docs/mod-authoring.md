@@ -1,6 +1,13 @@
 # Author a simulator Mod
 
-Use this guide to generate a portable Mod for **SiR Battle Web Simulator**. Format 2 supports enemies and encounters in `encounters.json`, cards in `cards.json`, and trinkets in `trinkets.json`. Include at least one content file alongside the manifest. Create the ZIP as a standalone deliverable so it can be imported into another player's simulator.
+Use this guide to generate a portable Mod for **SiR Battle Lab**. Format 2 supports enemies and encounters in `encounters.json`, cards in `cards.json`, and trinkets in `trinkets.json`. Include at least one content file alongside the manifest.
+
+## Quick path for AI assistants
+
+1. Start with the smallest documented definition that expresses the requested behavior. Reuse built-in [enemy actions and patterns](#fields-and-supported-behavior), [card effects](#add-a-playable-card), or [trinket triggers](#add-an-equippable-trinket). When behavior needs conditions, battle-state values, or multiple effects, compose the existing [rule operations](#compose-effects-with-conditions). Check [the Mod parser](../src/data/encounterMods.ts) for accepted fields and defaults, or [the rule runtime](../src/game/modRules.ts) for execution details. If the format cannot express a requirement, follow [the Remix decision guide](#decide-whether-the-request-needs-a-remix).
+2. Keep the default background, formation, and action labels unless the request calls for changes. You can reference a shipped image. Include new art under `assets/` only when needed. Use the user's language for the base text and add translations or sound when requested.
+3. In an AI Studio project or Remix, write the files directly to `mods/<manifest-id>/` at the project root. Put `manifest.json`, at least one content JSON, and any packaged images there. Use a unique manifest ID. The preview discovers these files and lists them under **Mod → Project mods**, enabled by default. Refresh the preview after editing if needed.
+4. Verify that the Mod appears in the preview, then check the requested behavior in battle. Tell the user where to find the new content. **Export** creates a portable `.sir-mod.zip` that recipients can install with **Import mod** in another copy of Battle Lab.
 
 ## Decide whether the request needs a Remix
 
@@ -12,7 +19,7 @@ The importer matches `requiresEngine` exactly and reports a mismatch before vali
 
 ## Start with one enemy
 
-Create these files at the ZIP root. The ZIP filename can be `glass-moth.sir-mod.zip`.
+Create these files under `mods/glass-moth/`. When exported, they appear at the ZIP root.
 
 ```text
 manifest.json

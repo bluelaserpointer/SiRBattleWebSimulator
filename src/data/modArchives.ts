@@ -102,6 +102,53 @@ export async function createExampleArchive(pack: EncounterMod): Promise<Blob> {
   return new Blob([new Uint8Array(bytes)], { type: 'application/zip' })
 }
 
+const projectJson = import.meta.glob<string>('/mods/*/{manifest,encounters,cards,trinkets}.json', {
+  query: '?raw', import: 'default',
+})
+const projectImages = import.meta.glob<string>('/mods/*/assets/**/*.{png,jpg,jpeg,webp}', {
+  query: '?url', import: 'default',
+})
+
+export async function loadProjectMods() {
+  const folders = Object.keys(projectJson).filter((path) => path.endsWith('/manifest.json'))
+    .map((path) => path.slice(0, path.lastIndexOf('/') + 1)).sort()
+  const results = await Promise.allSettled(folders.map(async (folder) => {
+    const files: Record<string, Uint8Array> = {}
+    for (const name of JSON_FILES) {
+      const load = projectJson[folder + name]
+      if (load) files[name] = strToU8(await load())
+    }
+    await Promise.all(Object.entries(projectImages).filter(([path]) => path.startsWith(folder)).map(async ([path, load]) => {
+      const response = await fetch(await load())
+      if (!response.ok) throw new Error(path)
+      files[path.slice(folder.length)] = new Uint8Array(await response.arrayBuffer())
+    }))
+    const mod = await readModArchive(new Blob([new Uint8Array(zipSync(files))], { type: 'application/zip' }))
+    let enabled = true
+    try { enabled = localStorage.getItem(projectModKey(mod.pack.manifest.id)) !== 'off' } catch { /* Use defaults. */ }
+    return { ...mod, project: true as const, enabled }
+  }))
+  const mods: InstalledMod[] = []
+  const errors: string[] = []
+  results.forEach((result, index) => {
+    if (result.status === 'fulfilled' && !mods.some(({ pack }) => pack.manifest.id === result.value.pack.manifest.id)) {
+      mods.push(result.value)
+    } else {
+      const reason = result.status === 'rejected' ? result.reason : new Error('Duplicate manifest ID')
+      errors.push(`${folders[index]}${reason instanceof Error ? ` — ${reason.message}` : ''}`)
+    }
+  })
+  return { mods, errors }
+}
+
+export function saveProjectModPreference(mod: InstalledMod) {
+  try { localStorage.setItem(projectModKey(mod.pack.manifest.id), mod.enabled ? 'on' : 'off') } catch { /* Use session state. */ }
+}
+
+function projectModKey(id: string) {
+  return `sir-sandbox-project-mod:${id}`
+}
+
 type StoredMod = { id: string; archive: Blob; enabled: boolean }
 
 function openMods(): Promise<IDBDatabase> {

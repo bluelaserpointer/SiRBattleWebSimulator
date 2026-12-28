@@ -3,7 +3,7 @@ import { BATTLE_AUDIO, CARD_TOOLTIP_KEYWORDS, CARDS, TRAITS } from './data/catal
 import { ENCOUNTERS, STARTING_DECK } from './data/reference'
 import { getModCards, getModEncounters, getModTrinkets, makeExampleMod } from './data/encounterMods'
 import type { InstalledMod } from './data/encounterMods'
-import { createExampleArchive, loadMods, readModArchive, storeMods } from './data/modArchives'
+import { createExampleArchive, loadMods, loadProjectMods, readModArchive, saveProjectModPreference, storeMods } from './data/modArchives'
 import { TRINKETS } from './data/trinkets'
 import { canPlayCard, chooseBattleCards, createBattle, endTurnSteps, getBattleCardDetail, getCardCost, getEnemyIntent, isDefeated, playCard } from './game/engine'
 import type { BattleState, CardChoice, CardDefinition, CardInstance, DamageHit, EncounterDefinition, EnemyState, ModTrinketDefinition, PileAddition, TrinketDefinition, TrinketId } from './game/types'
@@ -137,16 +137,23 @@ function App() {
     }
   })
   const [mods, setMods] = useState<InstalledMod[]>([])
+  const [projectModErrors, setProjectModErrors] = useState<string[]>([])
   const [modStorage, setModStorage] = useState<'loading' | 'ready' | 'error'>('loading')
   const savingMods = useRef(false)
   useEffect(() => {
     let cancelled = false
-    void loadMods().then((loaded) => {
+    void Promise.allSettled([loadMods(), loadProjectMods()]).then(([uploaded, project]) => {
       if (cancelled) return
-      setMods(loaded)
-      setModStorage('ready')
-    }, () => {
-      if (!cancelled) setModStorage('error')
+      const imported = uploaded.status === 'fulfilled' ? uploaded.value : []
+      const discovered = project.status === 'fulfilled' ? project.value : { mods: [], errors: ['mods/'] }
+      const existingIds = new Set(imported.map(({ pack }) => pack.manifest.id))
+      const available = discovered.mods.filter(({ pack }) => !existingIds.has(pack.manifest.id))
+      setMods([...available, ...imported])
+      setProjectModErrors([
+        ...discovered.errors,
+        ...discovered.mods.filter(({ pack }) => existingIds.has(pack.manifest.id)).map(({ pack }) => pack.manifest.id),
+      ])
+      setModStorage(uploaded.status === 'fulfilled' ? 'ready' : 'error')
     })
     return () => { cancelled = true }
   }, [])
@@ -209,11 +216,16 @@ function App() {
         {scene === 'encounters' && (
           <EncounterScene encounter={encounter} encounters={encounters} deckSize={deck.length} onSelect={setEncounterId} onNavigate={setScene} />
         )}
-        {scene === 'mods' && <ModsScene mods={mods} storage={modStorage} onSave={async (next) => {
+        {scene === 'mods' && <ModsScene mods={mods} projectErrors={projectModErrors} storage={modStorage} onSave={async (next) => {
           if (savingMods.current) throw new Error('Mod の保存中です。')
           savingMods.current = true
           try {
-            await storeMods(next)
+            const imported = next.filter((mod) => !mod.project)
+            const previousImports = mods.filter((mod) => !mod.project)
+            if (imported.length !== previousImports.length || imported.some((mod, i) => mod !== previousImports[i])) {
+              await storeMods(imported)
+            }
+            next.filter((mod) => mod.project && !mods.includes(mod)).forEach(saveProjectModPreference)
             setMods(next)
             const remaining = new Set(next.map(({ pack }) => pack.manifest.id))
             const removed = new Set(mods.map(({ pack }) => pack.manifest.id).filter((id) => !remaining.has(id)))
@@ -757,8 +769,9 @@ function downloadMod(archive: Blob, id: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-function ModsScene({ mods, storage, onSave, onNavigate }: {
+function ModsScene({ mods, projectErrors, storage, onSave, onNavigate }: {
   mods: InstalledMod[]
+  projectErrors: string[]
   storage: 'loading' | 'ready' | 'error'
   onSave: (mods: InstalledMod[]) => Promise<void>
   onNavigate: (scene: Scene) => void
@@ -832,54 +845,63 @@ function ModsScene({ mods, storage, onSave, onNavigate }: {
         <p className="mod-status" role="status">
           {storage === 'error' ? t('ブラウザーの Mod データを読み込めませんでした。') : storage === 'loading' ? t('Mod を読み込み中…') : message}
         </p>
-        {storage === 'ready' && mods.length === 0 && <p>{t('登録された Mod はありません。')}</p>}
-        <ul className="mod-list">
-          {mods.map(({ pack, archive, enabled }) => {
-            const manifest = localize<typeof pack.manifest>(pack.manifest, locale)
-            return (
-              <li key={pack.manifest.id}>
-                <div>
-                  <strong>{manifest.name}</strong>
-                  <small>{[pack.manifest.id, pack.manifest.version, pack.manifest.author].filter(Boolean).join(' · ')}</small>
-                  {pack.manifest.requiresEngine && <small>{t('対応エンジン')} · {pack.manifest.requiresEngine}</small>}
-                  <small>{[
-                    pack.encounters.length ? t('{n}遭遇・{m}種類の敵', { n: pack.encounters.length, m: pack.enemies.length }) : '',
-                    pack.cards.length ? t('{n}枚のカード', { n: pack.cards.length }) : '',
-                    pack.trinkets.length ? t('{n}種類の装飾品', { n: pack.trinkets.length }) : '',
-                  ].filter(Boolean).join(' · ')}</small>
-                  {manifest.description && <p>{manifest.description}</p>}
-                </div>
-                {removeId === pack.manifest.id ? (
-                  <span className="mod-row-actions">
-                    <span>{t('この Mod の登録を解除しますか？')}</span>
-                    <button className="secondary" onClick={() => setRemoveId(null)}>{t('キャンセル')}</button>
-                    <button className="secondary mod-remove" disabled={busy} onClick={async () => {
-                      const removed = await save(mods.filter((mod) => mod.pack.manifest.id !== pack.manifest.id),
-                        t('「{name}」の登録を解除しました。', { name: manifest.name }))
-                      if (removed) setRemoveId(null)
-                    }}>{t('登録を解除')}</button>
-                  </span>
-                ) : (
-                  <span className="mod-row-actions">
-                    <button className="secondary mod-toggle" role="switch" aria-checked={enabled} disabled={busy}
-                      aria-label={t('{name}を有効にする', { name: manifest.name })}
-                      onClick={() => save(
-                        mods.map((mod) => mod.pack.manifest.id === pack.manifest.id ? { ...mod, enabled: !enabled } : mod),
-                        t(enabled ? 'Mod を無効にしました。' : 'Mod を有効にしました。'),
-                      )}>
-                      <span className="mod-toggle-mark" aria-hidden="true" />
-                      {t(enabled ? '有効' : '無効')}
-                    </button>
-                    <button className="secondary" onClick={() => downloadMod(archive, pack.manifest.id)}>{t('書き出す')}</button>
-                    <button className="text-button mod-remove" disabled={busy} onClick={() => setRemoveId(pack.manifest.id)}>
-                      {t('登録を解除')}
-                    </button>
-                  </span>
-                )}
-              </li>
-            )
-          })}
-        </ul>
+        {projectErrors.length > 0 && <p className="mod-status" role="status">{t('読み込めなかったプロジェクト Mod')} · {projectErrors.join(' · ')}</p>}
+        {([true, false] as const).map((isProject) => {
+          const entries = mods.filter((mod) => Boolean(mod.project) === isProject)
+          return (
+            <section className="mod-source-group" key={String(isProject)}>
+              <h2>{t(isProject ? 'プロジェクトの Mod' : 'インポートした Mod')}</h2>
+              {storage !== 'loading' && entries.length === 0 && <p>{t('登録された Mod はありません。')}</p>}
+              <ul className="mod-list">
+                {entries.map(({ pack, archive, enabled }) => {
+                  const manifest = localize<typeof pack.manifest>(pack.manifest, locale)
+                  return (
+                    <li key={pack.manifest.id}>
+                      <div>
+                        <strong>{manifest.name}</strong>
+                        <small>{[pack.manifest.id, pack.manifest.version, pack.manifest.author].filter(Boolean).join(' · ')}</small>
+                        {pack.manifest.requiresEngine && <small>{t('対応エンジン')} · {pack.manifest.requiresEngine}</small>}
+                        <small>{[
+                          pack.encounters.length ? t('{n}遭遇・{m}種類の敵', { n: pack.encounters.length, m: pack.enemies.length }) : '',
+                          pack.cards.length ? t('{n}枚のカード', { n: pack.cards.length }) : '',
+                          pack.trinkets.length ? t('{n}種類の装飾品', { n: pack.trinkets.length }) : '',
+                        ].filter(Boolean).join(' · ')}</small>
+                        {manifest.description && <p>{manifest.description}</p>}
+                      </div>
+                      {removeId === pack.manifest.id ? (
+                        <span className="mod-row-actions">
+                          <span>{t('この Mod の登録を解除しますか？')}</span>
+                          <button className="secondary" onClick={() => setRemoveId(null)}>{t('キャンセル')}</button>
+                          <button className="secondary mod-remove" disabled={busy} onClick={async () => {
+                            const removed = await save(mods.filter((mod) => mod.pack.manifest.id !== pack.manifest.id),
+                              t('「{name}」の登録を解除しました。', { name: manifest.name }))
+                            if (removed) setRemoveId(null)
+                          }}>{t('登録を解除')}</button>
+                        </span>
+                      ) : (
+                        <span className="mod-row-actions">
+                          <button className="secondary mod-toggle" role="switch" aria-checked={enabled} disabled={busy}
+                            aria-label={t('{name}を有効にする', { name: manifest.name })}
+                            onClick={() => save(
+                              mods.map((mod) => mod.pack.manifest.id === pack.manifest.id ? { ...mod, enabled: !enabled } : mod),
+                              t(enabled ? 'Mod を無効にしました。' : 'Mod を有効にしました。'),
+                            )}>
+                            <span className="mod-toggle-mark" aria-hidden="true" />
+                            {t(enabled ? '有効' : '無効')}
+                          </button>
+                          <button className="secondary" onClick={() => downloadMod(archive, pack.manifest.id)}>{t('書き出す')}</button>
+                          {!isProject && <button className="text-button mod-remove" disabled={busy} onClick={() => setRemoveId(pack.manifest.id)}>
+                            {t('登録を解除')}
+                          </button>}
+                        </span>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </section>
+          )
+        })}
       </section>
     </div>
   )

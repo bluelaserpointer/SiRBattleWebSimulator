@@ -1029,6 +1029,9 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
 .player-setup-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .mod-toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .mod-status { min-height: 1.5em; color: #dcc18d; }
+.mod-source-group + .mod-source-group { margin-top: 28px; }
+.mod-source-group h2 { font-size: 1.15rem; margin: 0 0 10px; }
+.mod-source-group > p { color: #b4aa96; }
 .mod-list { list-style: none; padding: 0; display: grid; gap: 10px; }
 .mod-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 18px; border: 1px solid #5d584b; border-radius: 4px; background: #252822; }
 .mod-list li div { flex: 1 1 200px; overflow-wrap: anywhere; }
