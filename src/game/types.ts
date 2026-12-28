@@ -77,6 +77,8 @@ export type TraitDefinition = {
 }
 
 export type EnemyAction = {
+  hitIntervalMs?: number
+  soundEachHit?: boolean
   turns?: readonly number[]
   teamLust?: number
   pureDamage?: boolean
@@ -191,13 +193,16 @@ export type CardChoice = {
   playedCard?: CardInstance
   playedTargetId?: string
 } & (
-  | { kind: 'discard'; draw?: number; block?: number; blockAlreadyModified?: boolean }
+  | { kind: 'discard'; draw?: number; block?: number; blockAlreadyModified?: boolean; drawBeforeDiscardingSelection?: boolean }
   | { kind: 'draw' | 'free' }
 )
+
+export type PileAddition = { id: number; pile: 'drawPile' | 'discardPile'; cards: CardInstance[] }
 
 export type BattleState = {
   locale: Locale
   generatedEnemyCards?: number
+  pileAdditions?: PileAddition[]
   startingDeckIds?: readonly string[]
   dialogue?: (DialogueLine & { id: number })[]
   encounterDialogue?: EncounterDefinition['dialogue']
@@ -213,7 +218,7 @@ export type BattleState = {
   turn: number
   status: 'active' | 'victory' | 'defeat' | 'escape'
   log: { kind: 'start' } | { kind: 'played'; name: string } | { kind: 'turn'; turn: number }
-  chanting: Array<{ card: CardDefinition; targetIds: string[] }>
+  chanting: Array<{ card: CardDefinition }>
 }
 
 export type TrinketId = 'blindfold' | 'coin_of_misfortune' | 'rope_armor' | 'slime_core' | 'wolf_bracelet'

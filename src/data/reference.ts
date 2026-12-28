@@ -80,7 +80,7 @@ function caveFormation(
     actionPattern: bat ? 'lust-weighted' : 'alternating',
     initialActionIndex: bat ? undefined : index % 2,
     actions: bat ? [
-      { kind: 'damage', value: 1, hits: 4, label: '攻撃' },
+      { kind: 'damage', value: 1, hits: 4, hitIntervalMs: 200, label: '攻撃' },
       { kind: 'damage', value: 3, hits: 2, label: '攻撃' },
       { kind: 'damage', value: 1, label: '攻撃・弱体', playerTrait: { id: 'weak', stacks: 1 }, lustAction: true },
     ] : [
@@ -600,11 +600,11 @@ export const ENCOUNTERS: EncounterDefinition[] = [
       actionPattern: 'keeper', initialActionIndex: 1, initialTraits: { remorse: 1 },
       actions: [
         { kind: 'buff', value: 0, label: '復活', conditional: true },
-        { kind: 'damage', value: 2, hits: 13, label: '連撃', intentIcon: '0 0', removeApparition: true },
-        { kind: 'damage', value: 2, hits: 13, label: '連撃', intentIcon: '0 0' },
+        { kind: 'damage', value: 2, hits: 13, hitIntervalMs: 200, label: '連撃', intentIcon: '0 0', removeApparition: true },
+        { kind: 'damage', value: 2, hits: 13, hitIntervalMs: 200, label: '連撃', intentIcon: '0 0' },
         { kind: 'damage', value: 20, label: '強攻撃', intentIcon: '0 0', sound: BATTLE_AUDIO.mercenaryAttack.src },
         { kind: 'damage', value: 14, label: '攻撃・脆弱', playerTrait: { id: 'vulnerable', stacks: 2 }, sound: BATTLE_AUDIO.mercenaryAttack.src },
-        { kind: 'damage', value: 12, hits: 2, label: '連撃・脆弱', playerTrait: { id: 'vulnerable', stacks: 2 }, sound: BATTLE_AUDIO.mercenaryAttack.src },
+        { kind: 'damage', value: 12, hits: 2, label: '連撃・脆弱', playerTrait: { id: 'vulnerable', stacks: 2 }, sound: BATTLE_AUDIO.mercenaryAttack.src, soundEachHit: true },
         { kind: 'damage', value: 20, label: '攻撃・防御', selfBlock: 10 },
       ],
     }],

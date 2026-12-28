@@ -1770,18 +1770,18 @@ export const BATTLE_ONLY_CARDS = [
     "type": "SPECIAL",
     "cost": 1,
     "target": "self",
-    "detail": "「消費」\n「自滅」",
+    "detail": "手札にある間、カードの使用制限なし。\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
     "translations": {
       "zh": {
         "name": "拘束·腰",
-        "detail": "[消耗]\n[自毁]",
+        "detail": "留在手牌中时，不限制出牌。\n[消耗]\n[自毁]",
         "description": ""
       },
       "en": {
         "name": "Waist",
-        "detail": "[Exhaust]\n[Self-destruct]",
+        "detail": "While in hand, this card does not restrict what you can play.\n[Exhaust]\n[Self-destruct]",
         "description": ""
       }
     },
@@ -2020,18 +2020,18 @@ export const BATTLE_ONLY_CARDS = [
     "type": "SPECIAL",
     "cost": 1,
     "target": "self",
-    "detail": "「消費」\n「自滅」",
+    "detail": "手札にある間、カードの使用制限なし。\n「消費」\n「自滅」",
     "selfDestruct": true,
     "description": "",
     "translations": {
       "zh": {
         "name": "拘束·腰",
-        "detail": "[消耗]\n[自毁]",
+        "detail": "留在手牌中时，不限制出牌。\n[消耗]\n[自毁]",
         "description": ""
       },
       "en": {
         "name": "Waist",
-        "detail": "[Exhaust]\n[Self-destruct]",
+        "detail": "While in hand, this card does not restrict what you can play.\n[Exhaust]\n[Self-destruct]",
         "description": ""
       }
     },

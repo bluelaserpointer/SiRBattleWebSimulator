@@ -291,6 +291,11 @@ function formatCardDetail(text, scriptPath, scriptText, effect, locale = 'ja') {
   const sourceDetails = {
     duality: `山札の上から${field('cards_num', 3)}枚を確認し、1枚を手札に加える。`,
     free_play: '手札を1枚選ぶ。そのカードのコストをこのターン中0にする。',
+    hand: ['human_hand_waist', 'spirit_hand_waist'].includes(traitId) ? {
+      ja: '手札にある間、カードの使用制限なし。',
+      zh: '留在手牌中时，不限制出牌。',
+      en: 'While in hand, this card does not restrict what you can play.',
+    }[locale] : undefined,
   }
   return [effects || sourceDetails[logic], ...keywords].filter(Boolean).join('\n')
 }

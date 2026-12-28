@@ -6,8 +6,10 @@ import type { InstalledMod } from './data/encounterMods'
 import { createExampleArchive, loadMods, readModArchive, storeMods } from './data/modArchives'
 import { TRINKETS } from './data/trinkets'
 import { canPlayCard, chooseBattleCards, createBattle, endTurnSteps, getBattleCardDetail, getCardCost, getEnemyIntent, isDefeated, playCard } from './game/engine'
-import type { BattleState, CardChoice, CardDefinition, CardInstance, DamageHit, EncounterDefinition, EnemyState, ModTrinketDefinition, TrinketDefinition, TrinketId } from './game/types'
+import type { BattleState, CardChoice, CardDefinition, CardInstance, DamageHit, EncounterDefinition, EnemyState, ModTrinketDefinition, PileAddition, TrinketDefinition, TrinketId } from './game/types'
 import { useBattleSounds } from './game/useBattleSounds'
+import { getStartingHp, getStartingLust, isStartingStatMax, MAX_STARTING_STAT, normalizePlayerSetup, PLAYER_SETUP_DEFAULTS } from './game/playerSetup'
+import type { PlayerSetup } from './game/playerSetup'
 import { LocaleContext, useLocale } from './locale'
 import { isLocale, locales, localize, LocalizedError } from './data/localization'
 import { localizeReferenceEncounter, localizeReferenceTrinket, referenceEnemyName } from './data/referenceLocalization'
@@ -16,7 +18,7 @@ import './App.css'
 
 type PileView = 'drawPile' | 'discardPile' | 'chanting'
 
-type Scene = 'title' | 'battle' | 'deck' | 'encounters' | 'mods' | 'trinkets'
+type Scene = 'title' | 'battle' | 'deck' | 'encounters' | 'mods' | 'trinkets' | 'player'
 
 const framePath = '/assets/game/arts/card/card_base.png'
 const labelPath = (card: CardDefinition) => {
@@ -99,6 +101,20 @@ function SourceFilter({ items, value, onChange }: {
 
 function App() {
   const [scene, setScene] = useState<Scene>('title')
+  const [playerSetup, setPlayerSetup] = useState<PlayerSetup>(() => {
+    try {
+      return normalizePlayerSetup(JSON.parse(localStorage.getItem('sir-sandbox-player-setup') ?? 'null'))
+    } catch {
+      return PLAYER_SETUP_DEFAULTS
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('sir-sandbox-player-setup', JSON.stringify(playerSetup))
+    } catch {
+      // Settings still apply during this session.
+    }
+  }, [playerSetup])
   const [locale, setLocale] = useState<Locale>(() => {
     try {
       const saved = localStorage.getItem('sir-sandbox-locale')
@@ -214,8 +230,10 @@ function App() {
           localStorage.setItem('sir-sandbox-trinkets', JSON.stringify(next))
           setTrinkets(next)
         }} onNavigate={setScene} />}
+        {scene === 'player' && <PlayerSetupScene setup={playerSetup}
+          onChange={(changes) => setPlayerSetup((current) => ({ ...current, ...changes }))} onNavigate={setScene} />}
         {scene === 'battle' && <BattleScene key={encounter.id} deck={deck} encounter={encounter}
-          trinkets={equippedBuiltIns} modTrinkets={equippedModTrinkets} onNavigate={setScene} />}
+          trinkets={equippedBuiltIns} modTrinkets={equippedModTrinkets} playerSetup={playerSetup} onNavigate={setScene} />}
       </main>
     </LocaleContext.Provider>
   )
@@ -230,6 +248,7 @@ function TopNav({ scene, onNavigate }: { scene: Scene; onNavigate: (scene: Scene
         <button aria-current={scene === 'encounters' ? 'page' : undefined} onClick={() => onNavigate('encounters')}>{t('遭遇')}</button>
         <button aria-current={scene === 'deck' ? 'page' : undefined} onClick={() => onNavigate('deck')}>{t('デッキ')}</button>
         <button aria-current={scene === 'trinkets' ? 'page' : undefined} onClick={() => onNavigate('trinkets')}>{t('装飾品')}</button>
+        <button aria-current={scene === 'player' ? 'page' : undefined} onClick={() => onNavigate('player')}>{t('プレイヤー設定')}</button>
         <button aria-current={scene === 'mods' ? 'page' : undefined} onClick={() => onNavigate('mods')}>Mod</button>
       </div>
       <select className="locale-picker" aria-label={t('言語')} value={locale} onChange={(event) => {
@@ -595,6 +614,90 @@ function DeckScene({
   )
 }
 
+function PlayerSetupScene({ setup, onChange, onNavigate }: {
+  setup: PlayerSetup
+  onChange: (changes: Partial<PlayerSetup>) => void
+  onNavigate: (scene: Scene) => void
+}) {
+  const { t } = useLocale()
+  const [maxHp, setMaxHp] = useState(String(setup.maxHp))
+  const [maxLust, setMaxLust] = useState(String(setup.maxLust))
+  const { hpPercent, lustPercent, integrity } = setup
+
+  return (
+    <div className="page-screen">
+      <TopNav scene="player" onNavigate={onNavigate} />
+      <section className="mod-workspace player-setup" aria-labelledby="player-setup-title">
+        <header className="encounter-heading">
+          <h1 id="player-setup-title">{t('プレイヤー設定')}</h1>
+        </header>
+        <div className="player-setup-fields">
+          <div className="player-setup-stat">
+            <label>
+              {t('最大HP')}
+              <input type="number" min={1} max={MAX_STARTING_STAT} step={1} required
+                value={maxHp} onBlur={() => setMaxHp(String(setup.maxHp))} onChange={(event) => {
+                  setMaxHp(event.target.value)
+                  const value = event.target.valueAsNumber
+                  if (isStartingStatMax(value)) onChange({ maxHp: value })
+                }} />
+            </label>
+            <label>
+              <span className="player-setup-slider-label">
+                {t('開始時のHP（%）')} <b aria-hidden="true">{hpPercent}%</b>
+              </span>
+              <input type="range" min={1} max={100} step={1} value={hpPercent}
+                aria-valuetext={`${hpPercent}%`} onChange={(event) => onChange({ hpPercent: event.target.valueAsNumber })} />
+            </label>
+          </div>
+          <div className="player-setup-stat">
+            <label>
+              {t('最大淫欲')}
+              <input type="number" min={1} max={MAX_STARTING_STAT} step={1} required
+                value={maxLust} onBlur={() => setMaxLust(String(setup.maxLust))} onChange={(event) => {
+                  setMaxLust(event.target.value)
+                  const value = event.target.valueAsNumber
+                  if (isStartingStatMax(value)) onChange({ maxLust: value })
+                }} />
+            </label>
+            <label>
+              <span className="player-setup-slider-label">
+                {t('開始時の淫欲（%）')} <b aria-hidden="true">{lustPercent}%</b>
+              </span>
+              <input type="range" min={0} max={100} step={1} value={lustPercent}
+                aria-valuetext={`${lustPercent}%`} onChange={(event) => onChange({ lustPercent: event.target.valueAsNumber })} />
+            </label>
+          </div>
+          <fieldset>
+            <legend>{t('開始時の衣装の完全度')}</legend>
+            <div className="player-setup-integrity">
+              {([3, 2, 1, 0] as const).map((stage) => (
+                <label key={stage}>
+                  <input type="radio" name="integrity" value={stage} checked={integrity === stage}
+                    onChange={() => onChange({ integrity: stage })} />
+                  <span>{ROMAN_NUMERALS[stage]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <output className="player-setup-preview">
+            <span>{t('開始時のHP：{hp} / {max}', { hp: getStartingHp(setup.maxHp, hpPercent), max: setup.maxHp })}</span>
+            <span>{t('開始時の淫欲：{lust} / {max}', { lust: getStartingLust(setup.maxLust, lustPercent), max: setup.maxLust })}</span>
+          </output>
+          <div className="player-setup-actions">
+            <button className="secondary" type="button" onClick={() => {
+              setMaxHp(String(PLAYER_SETUP_DEFAULTS.maxHp))
+              setMaxLust(String(PLAYER_SETUP_DEFAULTS.maxLust))
+              onChange(PLAYER_SETUP_DEFAULTS)
+            }}>{t('初期設定に戻す')}</button>
+            <button className="primary" type="button" onClick={() => onNavigate('encounters')}>{t('遭遇を選ぶ')}</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function TrinketScene({ catalog, enabled, onChange, onNavigate }: {
   catalog: TrinketDefinition[]
   enabled: string[]
@@ -895,20 +998,21 @@ function EncounterScene({ encounter: selected, encounters, deckSize, onSelect, o
 function TraitBadge({ id, stacks }: { id: string; stacks: number }) {
   const { locale } = useLocale()
   const source = traitById.get(id)
-  const trait = source && localize<typeof source>(source, locale)
-  const name = trait?.name ?? id
+  // Godot initializes iconless traits for gameplay and portrait layers, but hides their badges.
+  if (!source?.icon || stacks === 0) return null
+  const { icon } = source
+  const trait = localize<typeof source>(source, locale)
+  const { name } = trait
   return (
     <div className="trait-badge" tabIndex={0} aria-label={`${name} ${stacks}`}>
-      {trait?.icon
-        ? <span className="trait-icon" style={{
-            backgroundImage: `url("${trait.icon.src}")`,
-            backgroundPosition: `-${trait.icon.x}px -${trait.icon.y}px`,
-          }} />
-        : <span>{name}</span>}
-      {(!trait || trait.canStack) && <b>{stacks}</b>}
+      <span className="trait-icon" style={{
+        backgroundImage: `url("${icon.src}")`,
+        backgroundPosition: `-${icon.x}px -${icon.y}px`,
+      }} />
+      {trait.canStack && <b>{stacks}</b>}
       <span className="trait-tooltip" role="tooltip">
         <strong>{name}</strong>
-        {trait?.tooltip && formatTraitTooltip(id, trait.tooltip, stacks)}
+        {trait.tooltip && formatTraitTooltip(id, trait.tooltip, stacks)}
       </span>
     </div>
   )
@@ -943,6 +1047,7 @@ function EnemyUnit({
   highlighted,
   showIntent,
   acting = false,
+  attackPhase,
 }: {
   enemy: EnemyState
   intent: ReturnType<typeof getEnemyIntent>
@@ -950,6 +1055,7 @@ function EnemyUnit({
   highlighted: boolean
   showIntent: boolean
   acting?: boolean
+  attackPhase?: 'advance' | 'return' | null
 }) {
   const { locale, t } = useLocale()
   const name = referenceEnemyName(enemy, locale)
@@ -959,6 +1065,7 @@ function EnemyUnit({
   return (
     <div
       className={`enemy-unit intent-${intent.kind} ${defeated ? 'defeated' : ''} ${targeting ? 'targetable' : ''} ${highlighted ? 'highlighted' : ''} ${acting ? 'acting' : ''}`}
+      data-attack-phase={attackPhase ?? undefined}
       style={{
         left: `${enemy.position * 100}%`,
         top: layout?.centerY,
@@ -1021,6 +1128,28 @@ type CardDrag = {
 }
 
 type CardMotion = { card: CardInstance; cost: number; x: number; y: number }
+type CardExitMotion = CardMotion & { id: number; selfDestructDelay?: number; fromSelection?: boolean }
+const PILE_ADDITION_REVEAL_MS = 400
+const PILE_ADDITION_STAGGER_MS = 100
+const PILE_ADDITION_FLIGHT_MS = 200
+
+function PileAdditionAnimation({ addition }: { addition: PileAddition }) {
+  const spacing = Math.min(295, 1450 / Math.max(1, addition.cards.length - 1))
+  return (
+    <div className="pile-addition-animation" aria-hidden="true">
+      {addition.cards.map((card, index) => (
+        <div key={card.uid} className="pile-addition-card" style={{
+          '--preview-x': `${960 + (index - (addition.cards.length - 1) / 2) * spacing}px`,
+          '--pile-x': addition.pile === 'drawPile' ? '-50px' : '2300px',
+          '--flight-delay': `${PILE_ADDITION_REVEAL_MS + index * PILE_ADDITION_STAGGER_MS}ms`,
+          '--flight-duration': `${PILE_ADDITION_FLIGHT_MS}ms`,
+        } as React.CSSProperties}>
+          <CardVisual card={card} />
+        </div>
+      ))}
+    </div>
+  )
+}
 
 const EXHAUST_SPARKS = [
   [-144, -142, -45, -42], [84, -226, 32, -46], [155, -121, 48, -20],
@@ -1029,18 +1158,24 @@ const EXHAUST_SPARKS = [
   [23, 221, 18, 36], [129, -44, 43, -29], [-43, 97, -37, 13],
 ]
 
-function CardExit({ motion, onEnd }: { motion: CardMotion; onEnd: () => void }) {
+function CardExit({ motion, onEnd }: { motion: CardExitMotion; onEnd: () => void }) {
+  const selfDestruct = motion.selfDestructDelay !== undefined
+  const exhaust = !motion.fromSelection && (selfDestruct || motion.card.exhaust)
   return (
     <div
-      className={`card-exit ${motion.card.exhaust ? 'exhausted' : 'discarded'}`}
-      style={{ '--exit-x': `${motion.x}px`, '--exit-y': `${motion.y}px` } as React.CSSProperties}
+      className={`card-exit ${exhaust ? 'exhausted' : 'discarded'}${selfDestruct ? ' hand-exhaust' : ''}${motion.fromSelection ? ' selected-discard' : ''}`}
+      style={{
+        '--exit-x': `${motion.x}px`,
+        '--exit-y': `${motion.y}px`,
+        '--exit-delay': `${motion.selfDestructDelay ?? 0}ms`,
+      } as React.CSSProperties}
       onAnimationEnd={(event) => {
         if (event.target === event.currentTarget) onEnd()
       }}
       aria-hidden="true"
     >
       <CardVisual card={{ ...motion.card, cost: motion.cost }} />
-      {motion.card.exhaust && (
+      {exhaust && (
         <div className="exhaust-flash">
           {EXHAUST_SPARKS.map(([x, y, driftX, driftY], index) => (
             <i key={index} style={{
@@ -1056,13 +1191,12 @@ function CardExit({ motion, onEnd }: { motion: CardMotion; onEnd: () => void }) 
 }
 
 function BattleCardChoice({ choice, onConfirm }: {
-  choice: CardChoice
+  choice: Exclude<CardChoice, { kind: 'discard' }>
   onConfirm: (ids: string[]) => void
 }) {
   const { t } = useLocale()
   const [selected, setSelected] = useState<string[]>([])
-  const title = t(choice.kind === 'discard' ? '捨てるカードを選択'
-    : choice.kind === 'free' ? 'コストを0にするカードを選択' : '手札に加えるカードを選択')
+  const title = t(choice.kind === 'free' ? 'コストを0にするカードを選択' : '手札に加えるカードを選択')
 
   return (
     <div className="pile-overlay">
@@ -1115,23 +1249,31 @@ function BattleCardChoice({ choice, onConfirm }: {
   )
 }
 
-function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
+function BattleScene({ deck, encounter, trinkets, modTrinkets, playerSetup, onNavigate }: {
   deck: CardInstance[]
   encounter: EncounterDefinition
   trinkets: TrinketId[]
   modTrinkets: ModTrinketDefinition[]
+  playerSetup: PlayerSetup
   onNavigate: (scene: Scene) => void
 }) {
   const { locale, t } = useLocale()
-  const [battle, setBattle] = useState<BattleState>(() => createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale))
+  const [battle, setBattle] = useState<BattleState>(() => createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale, playerSetup))
   const [pileView, setPileView] = useState<PileView | null>(null)
   const [dragging, setDragging] = useState<CardDrag | null>(null)
+  const [discardSelection, setDiscardSelection] = useState<string[]>([])
+  const discardChoice = battle.choice?.kind === 'discard' ? battle.choice : undefined
+  const selectionPositions = useRef(new Map<string, DOMRect>())
   const dragRef = useRef<CardDrag | null>(null)
   const viewport = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const presentedDraws = useRef(new Map<string, number>())
   const turnTimer = useRef<number | undefined>(undefined)
   const resumeTurn = useRef<(() => void) | null>(null)
+  const resumeAfterPileAddition = useRef<(() => void) | null>(null)
+  const playingPileAddition = useRef(false)
+  const [presentedPileAddition, setPresentedPileAddition] = useState(0)
+  const pileAddition = battle.pileAdditions?.find(({ id }) => id > presentedPileAddition)
   const dialogueCursor = useRef(0)
   const [readDialogue, setReadDialogue] = useState(0)
   const dialogue = battle.dialogue?.find(({ id }) => id > readDialogue)
@@ -1140,10 +1282,11 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
   const dialogueOpen = Boolean(dialogue)
   const [resolving, setResolving] = useState(false)
   const [actingEnemyId, setActingEnemyId] = useState<string | null>(null)
+  const [attackPhase, setAttackPhase] = useState<'advance' | 'return' | null>(null)
   const [castingCard, setCastingCard] = useState<{ card: CardDefinition; id: number } | null>(null)
-  const [cardExits, setCardExits] = useState<Array<CardMotion & { id: number }>>([])
+  const [cardExits, setCardExits] = useState<CardExitMotion[]>([])
   const cardExitId = useRef(0)
-  const [handDiscards, setHandDiscards] = useState<CardMotion[]>([])
+  const [handDiscards, setHandDiscards] = useState<Array<CardMotion & { delay: number }>>([])
   const [scale, setScale] = useState(1)
   const [damageNumbers, setDamageNumbers] = useState<Array<{
     id: number; amount: number; x: number; y: number; drift: number; delay: number
@@ -1153,8 +1296,52 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
   const previousEnemies = useRef(battle.enemies)
 
   useLayoutEffect(() => {
+    if (!discardChoice || !selectionPositions.current.size || !stage.current) return
+    const previous = selectionPositions.current
+    selectionPositions.current = new Map()
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    for (const element of stage.current.querySelectorAll<HTMLButtonElement>('.hand-card[data-card-id]')) {
+      const before = previous.get(element.dataset.cardId ?? '')
+      if (!before) continue
+      element.getAnimations().find(({ id }) => id === 'discard-selection')?.cancel()
+      const after = element.getBoundingClientRect()
+      const x = (before.left + before.width / 2 - after.left - after.width / 2) / scale
+      const y = (before.top + before.height / 2 - after.top - after.height / 2) / scale
+      if (x || y) {
+        const animation = element.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }],
+          { duration: 200, easing: 'cubic-bezier(.1, .55, .22, 1)' })
+        animation.id = 'discard-selection'
+      }
+    }
+  }, [discardChoice, discardSelection, scale])
+
+  useEffect(() => {
+    if (discardChoice && !dialogueOpen) {
+      stage.current?.querySelector<HTMLElement>('.discard-chooser.active')?.focus({ preventScroll: true })
+    }
+  }, [discardChoice, dialogueOpen])
+
+  useLayoutEffect(() => {
+    playingPileAddition.current = Boolean(pileAddition)
+  }, [pileAddition])
+
+  useEffect(() => {
+    if (!pileAddition) {
+      const resume = resumeAfterPileAddition.current
+      resumeAfterPileAddition.current = null
+      resume?.()
+      return
+    }
+    if (dialogueOpen) return
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0
+      : PILE_ADDITION_REVEAL_MS + (pileAddition.cards.length - 1) * PILE_ADDITION_STAGGER_MS + PILE_ADDITION_FLIGHT_MS
+    const timer = window.setTimeout(() => setPresentedPileAddition(pileAddition.id), duration)
+    return () => window.clearTimeout(timer)
+  }, [pileAddition, dialogueOpen])
+
+  useLayoutEffect(() => {
     const board = stage.current
-    if (!board || dialogueOpen) return
+    if (!board || dialogueOpen || pileAddition) return
 
     const incoming = new Set(battle.hand.filter((card) =>
       card.drawCount && presentedDraws.current.get(card.uid) !== card.drawCount,
@@ -1179,10 +1366,10 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
       ], { duration: 200, delay: drawIndex++ * 90, fill: 'backwards' })
       animation.id = 'card-draw'
     }
-  }, [battle.hand, dialogueOpen])
+  }, [battle.hand, dialogueOpen, pileAddition])
 
   useEffect(() => {
-    if (dialogueOpen) dialogueButton.current?.focus()
+    if (dialogueOpen) dialogueButton.current?.focus({ preventScroll: true })
   }, [dialogueOpen])
 
   const closeDialogueLine = (id: number) => {
@@ -1214,6 +1401,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
       observer.disconnect()
       window.clearTimeout(turnTimer.current)
       resumeTurn.current = null
+      resumeAfterPileAddition.current = null
     }
   }, [])
 
@@ -1275,6 +1463,40 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
 
   const canPlay = (card: CardInstance) => !resolving && canPlayCard(card, battle)
 
+  const selectDiscard = (uid: string) => {
+    if (!discardChoice?.candidates.some((card) => card.uid === uid) || !stage.current) return
+    selectionPositions.current = new Map(
+      [...stage.current.querySelectorAll<HTMLElement>('.hand-card[data-card-id]')]
+        .map((element) => [element.dataset.cardId ?? '', element.getBoundingClientRect()]),
+    )
+    const limit = discardChoice.count
+    setDiscardSelection((current) => current.includes(uid)
+      ? current.filter((id) => id !== uid) : [...current, uid].slice(-limit))
+  }
+
+  const confirmCardChoice = (ids: string[]) => {
+    const hits: DamageHit[] = []
+    const next = chooseBattleCards(battle, ids, Math.random, (hit) => hits.push(hit))
+    if (next === battle) return
+    if (discardChoice && stage.current) {
+      const bounds = stage.current.getBoundingClientRect()
+      const exits = [...stage.current.querySelectorAll<HTMLElement>('.hand-card.discard-selected')].flatMap((element) => {
+        const card = discardChoice.candidates.find(({ uid }) => element.dataset.cardId === uid && ids.includes(uid))
+        if (!card) return []
+        const position = element.getBoundingClientRect()
+        return [{
+          id: cardExitId.current++, card, cost: getCardCost(card, battle), fromSelection: true,
+          x: (position.left + position.width / 2 - bounds.left) / scale,
+          y: (position.top + position.height / 2 - bounds.top) / scale,
+        }]
+      })
+      setCardExits((current) => [...current, ...exits])
+    }
+    setDiscardSelection([])
+    setBattle(next)
+    showDamage(hits)
+  }
+
   const beginCardDrag = (event: React.PointerEvent<HTMLButtonElement>, card: CardInstance) => {
     if (event.button !== 0 || dragRef.current || !canPlay(card)) return
     playSound(BATTLE_AUDIO.card_pick)
@@ -1323,7 +1545,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
     if (next === battle) return
     const exit = {
       id: cardExitId.current++,
-      card: { ...card, detail: getBattleCardDetail(card, battle) },
+      card: { ...card, detail: getBattleCardDetail(card, battle, battle.enemies.find((enemy) => enemy.instanceId === targetId)) },
       cost: getCardCost(card, battle),
       x: aimingAtEnemy ? 960 : x,
       y: aimingAtEnemy ? 875 : y,
@@ -1340,14 +1562,15 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
   }
 
   const draggedCard = battle.hand.find((card) => card.uid === dragging?.cardId)
+  const aimedEnemy = battle.enemies.find((enemy) => enemy.instanceId === dragging?.targetId)
   const aiming = draggedCard?.target === 'enemy'
 
   const resolveTurn = () => {
-    if (battle.status !== 'active' || resolving || battle.choice || dragRef.current || dialogueOpen) return
+    if (battle.status !== 'active' || resolving || battle.choice || dragRef.current || dialogueOpen || pileAddition) return
     playSound(BATTLE_AUDIO.ui_button_click)
     const stageBounds = stage.current!.getBoundingClientRect()
     const cardsById = new Map(battle.hand.map((card) => [card.uid, card]))
-    const discards = [...stage.current!.querySelectorAll<HTMLElement>('.hand-card[data-card-id]')]
+    const handExits = [...stage.current!.querySelectorAll<HTMLElement>('.hand-card[data-card-id]')]
       .reverse()
       .flatMap((element) => {
         const card = cardsById.get(element.dataset.cardId ?? '')
@@ -1358,34 +1581,44 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
           x: (bounds.left + bounds.width / 2 - stageBounds.left) / scale,
           y: (bounds.top + bounds.height / 2 - stageBounds.top) / scale,
         }]
-      })
-    setHandDiscards(discards)
+      }).map((motion, index) => ({ ...motion, delay: index * 90 }))
+    const selfDestructs = handExits.filter(({ card }) => card.selfDestruct).map(({ delay, ...motion }) => ({
+      ...motion, id: cardExitId.current++, selfDestructDelay: delay,
+    }))
+    if (selfDestructs.length) {
+      setCardExits((current) => [...current, ...selfDestructs])
+      selfDestructs.forEach(({ selfDestructDelay }) => playSound(BATTLE_AUDIO.exhaust, selfDestructDelay))
+    }
+    setHandDiscards(handExits.filter(({ card }) => !card.selfDestruct))
     setResolving(true)
     const steps = endTurnSteps(battle)
-    let previousPlayer = battle.player
     let latestDialogueId = lastDialogueId
     const advance = () => {
       if (latestDialogueId > dialogueCursor.current) {
         resumeTurn.current = advance
         return
       }
+      if (playingPileAddition.current) {
+        resumeAfterPileAddition.current = advance
+        return
+      }
       const step = steps.next()
       if (step.done) {
         setBattle(step.value)
         setActingEnemyId(null)
+        setAttackPhase(null)
         setCastingCard(null)
         setHandDiscards([])
         setResolving(false)
         return
       }
-      const { enemy, chant, state, hits } = step.value
+      const { enemy, strike, chant, state, hits } = step.value
       latestDialogueId = state.dialogue?.at(-1)?.id ?? 0
       setActingEnemyId(enemy?.instanceId ?? null)
       if (chant) {
         setBattle(chant.before)
         setCastingCard({ card: chant.card, id: cardExitId.current++ })
         turnTimer.current = window.setTimeout(() => {
-          previousPlayer = state.player
           setBattle(state)
           showDamage(hits)
           playChantSounds(chant.card)
@@ -1397,35 +1630,58 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
         return
       }
       if (!enemy) {
-        previousPlayer = state.player
+        setAttackPhase(null)
         setBattle(state)
         showDamage(hits)
-        turnTimer.current = window.setTimeout(advance, discards.length ? 400 + (discards.length - 1) * 90 : 200)
+        turnTimer.current = window.setTimeout(advance, handExits.length ? 400 + handExits.at(-1)!.delay : 200)
         return
       }
-      const attacking = enemy.intent.kind === 'damage'
+      if (strike) {
+        const windupSound = enemy.intent.soundAtWindup ||
+          ((enemy.intent.hits ?? 1) > 1 && !enemy.intent.soundEachHit)
+        const impact = () => {
+          if (enemy.intent.soundEachHit || (strike.first && !windupSound)) playSound(enemy.intent.sound)
+          playSound(strike.fullyBlocked ? BATTLE_AUDIO.blockedAttack : BATTLE_AUDIO.blockBreak)
+          setBattle(state)
+          showDamage(hits)
+          turnTimer.current = window.setTimeout(advance, strike.intervalMs)
+        }
+        if (strike.first) {
+          setAttackPhase('advance')
+          if (windupSound) playSound(enemy.intent.sound, 200)
+          turnTimer.current = window.setTimeout(impact, 400)
+        } else impact()
+        return
+      }
+      if (enemy.intent.kind === 'damage') {
+        setBattle(state)
+        showDamage(hits)
+        setAttackPhase('return')
+        turnTimer.current = window.setTimeout(advance, 650)
+        return
+      }
+      setAttackPhase(null)
       if (enemy.intent.soundAtWindup) playSound(enemy.intent.sound, 200)
       turnTimer.current = window.setTimeout(() => {
         if (!enemy.intent.soundAtWindup) playSound(enemy.intent.sound)
-        if (attacking) {
-          playSound(state.player.hp < previousPlayer.hp ? BATTLE_AUDIO.blockBreak : BATTLE_AUDIO.blockedAttack)
-        }
-        previousPlayer = state.player
         setBattle(state)
         showDamage(hits)
-        turnTimer.current = window.setTimeout(advance, attacking ? 650 : 360)
-      }, attacking ? 400 : 200)
+        turnTimer.current = window.setTimeout(advance, 360)
+      }, 200)
     }
     advance()
   }
 
   const reset = () => {
+    setDiscardSelection([])
+    selectionPositions.current.clear()
     setCardExits([])
     setDamageNumbers([])
+    setPresentedPileAddition(0)
     presentedDraws.current.clear()
     dialogueCursor.current = 0
     setReadDialogue(0)
-    setBattle(createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale))
+    setBattle(createBattle(deck, encounter, Math.random, trinkets, modTrinkets, locale, playerSetup))
   }
 
   const piles = {
@@ -1506,6 +1762,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
             targeting={aiming}
             highlighted={dragging?.targetId === enemy.instanceId}
             acting={actingEnemyId === enemy.instanceId}
+            attackPhase={actingEnemyId === enemy.instanceId ? attackPhase : null}
           />
         ))}
       </section>
@@ -1544,23 +1801,49 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
       {PILE_VIEWS.map((pile) => (
         <PileButton key={pile} pile={pile} count={piles[pile].length} onOpen={openPile} onHover={hoverButton} />
       ))}
+      <div className={`discard-chooser${discardChoice ? ' active' : ''}`}
+        role={discardChoice ? 'dialog' : undefined} aria-modal={discardChoice ? true : undefined}
+        aria-label={discardChoice ? t('捨てるカードを選択') : undefined} tabIndex={discardChoice ? -1 : undefined}
+        onKeyDown={(event) => {
+          if (!discardChoice || event.key !== 'Tab') return
+          const buttons = event.currentTarget.querySelectorAll<HTMLButtonElement>('button:enabled')
+          const first = buttons[0]
+          const last = buttons[buttons.length - 1]
+          const focused = document.activeElement
+          if (event.shiftKey && (focused === first || focused === event.currentTarget)) {
+            event.preventDefault()
+            last?.focus({ preventScroll: true })
+          } else if (!event.shiftKey && focused === last) {
+            event.preventDefault()
+            first?.focus({ preventScroll: true })
+          }
+        }}>
       <section className={`hand ${dragging ? 'hand-dragging' : ''}`} aria-label={t('手札')}>
         {battle.hand.map((card, index) => {
-          const offset = index - (battle.hand.length - 1) / 2
+          const selectedIndex = discardSelection.indexOf(card.uid)
+          const selected = Boolean(discardChoice && selectedIndex !== -1)
+          const skipped = battle.hand.slice(0, index).filter(({ uid }) => discardSelection.includes(uid)).length
+          const offset = index - skipped - (battle.hand.length - discardSelection.length - 1) / 2
           const tooltips = getHandCardTooltips(card, locale)
           const tooltipId = tooltips.length ? `hand-card-tooltip-${card.uid}` : undefined
           return (
             <button
-              className={`hand-card ${canPlay(card) ? 'playable' : ''} ${dragging?.cardId === card.uid ? 'held' : ''}`}
+              className={`hand-card ${discardChoice || canPlay(card) ? 'playable' : ''} ${selected ? 'discard-selected' : ''} ${dragging?.cardId === card.uid ? 'held' : ''}`}
               key={card.uid}
+              type="button"
               data-card-id={card.uid}
+              aria-pressed={discardChoice ? selected : undefined}
+              aria-label={discardChoice ? card.name : undefined}
               aria-describedby={tooltipId}
+              disabled={discardChoice ? !discardChoice.candidates.some(({ uid }) => uid === card.uid) : undefined}
               style={{
+                '--selected-x': `${(selectedIndex - (discardSelection.length - 1) / 2) * 295}px`,
                 '--fan-angle': `${offset * 5}deg`,
                 '--fan-drop': `${Math.abs(offset) ** 1.5 * 11}px`,
                 zIndex: index,
               } as React.CSSProperties}
-              onPointerDown={(event) => beginCardDrag(event, card)}
+              onPointerDown={discardChoice ? undefined : (event) => beginCardDrag(event, card)}
+              onClick={discardChoice ? () => selectDiscard(card.uid) : undefined}
             >
               <CardVisual card={{ ...card, cost: getCardCost(card, battle), detail: getBattleCardDetail(card, battle) }} showDescription={false} />
               {tooltipId && (
@@ -1579,6 +1862,11 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
           )
         })}
       </section>
+      {discardChoice && (
+        <button className="discard-confirm" type="button" disabled={discardSelection.length !== discardChoice.count}
+          onClick={() => confirmCardChoice(discardSelection)}>{t('確定')}</button>
+      )}
+      </div>
       {dragging && draggedCard && (
         <>
           {aiming && (
@@ -1588,7 +1876,7 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
             </svg>
           )}
           <div className="drag-preview" style={{ left: aiming ? 960 : dragging.x, top: aiming ? 875 : dragging.y }}>
-            <CardVisual card={{ ...draggedCard, cost: getCardCost(draggedCard, battle), detail: getBattleCardDetail(draggedCard, battle) }} />
+            <CardVisual card={{ ...draggedCard, cost: getCardCost(draggedCard, battle), detail: getBattleCardDetail(draggedCard, battle, aimedEnemy) }} />
           </div>
         </>
       )}
@@ -1599,11 +1887,11 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
           onEnd={() => setCardExits((current) => current.filter((exit) => exit.id !== motion.id))}
         />
       ))}
-      {handDiscards.map(({ card, cost, x, y }, index) => (
+      {handDiscards.map(({ card, cost, x, y, delay }) => (
         <div
           key={card.uid}
           className="hand-discard"
-          style={{ '--exit-x': `${x}px`, '--exit-y': `${y}px`, animationDelay: `${index * 90}ms` } as React.CSSProperties}
+          style={{ '--exit-x': `${x}px`, '--exit-y': `${y}px`, animationDelay: `${delay}ms` } as React.CSSProperties}
           aria-hidden="true"
         >
           <CardVisual card={{ ...card, cost }} />
@@ -1617,18 +1905,15 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
           className="end-turn"
           onPointerEnter={() => { if (!resolving && !dragging) hoverButton() }}
           onClick={resolveTurn}
-          disabled={battle.status !== 'active' || resolving || Boolean(dragging) || Boolean(battle.choice)}
+          disabled={battle.status !== 'active' || resolving || Boolean(dragging) || Boolean(battle.choice) || Boolean(pileAddition)}
           aria-label={t('ターン終了')}
           title={t('ターン終了')}
         />
       </div>
 
       {pileView && <PileInspector active={pileView} piles={piles} onChange={openPile} onClose={closePile} />}
-      {battle.choice && (
-        <BattleCardChoice
-          choice={battle.choice}
-          onConfirm={(ids) => setBattle((current) => chooseBattleCards(current, ids))}
-        />
+      {battle.choice && battle.choice.kind !== 'discard' && (
+        <BattleCardChoice choice={battle.choice} onConfirm={confirmCardChoice} />
       )}
 
       {damageNumbers.map(({ id, amount, x, y, drift, delay }) => (
@@ -1640,7 +1925,8 @@ function BattleScene({ deck, encounter, trinkets, modTrinkets, onNavigate }: {
         >{amount}</span>
       ))}
 
-      {battle.status !== 'active' && !castingCard && (
+      {pileAddition && !dialogueOpen && <PileAdditionAnimation key={pileAddition.id} addition={pileAddition} />}
+      {battle.status !== 'active' && !castingCard && !pileAddition && (
         <div className={`battle-over ${cardExits.length || damageNumbers.length ? 'card-settling' : ''}`}>
           <span>{battle.status.toUpperCase()}</span>
           <h2>{t(battle.status === 'victory' ? '戦闘に勝利した' : battle.status === 'escape' ? '相手が撤退した' : '戦闘不能になった')}</h2>

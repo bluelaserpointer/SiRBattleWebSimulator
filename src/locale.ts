@@ -2,6 +2,15 @@ import { createContext, useContext } from 'react'
 import type { Locale } from './game/types'
 
 const messages: Record<string, [zh: string, en: string]> = {
+  'プレイヤー設定': ['玩家设置', 'Player setup'],
+  '最大HP': ['最大生命值', 'Maximum HP'],
+  '開始時のHP（%）': ['初始生命值（%）', 'Starting HP (%)'],
+  '最大淫欲': ['最大欲望值', 'Maximum Lust'],
+  '開始時の淫欲（%）': ['初始欲望值（%）', 'Starting Lust (%)'],
+  '開始時の淫欲：{lust} / {max}': ['初始欲望值：{lust} / {max}', 'Starting Lust: {lust} / {max}'],
+  '開始時の衣装の完全度': ['初始衣装完整度', 'Starting outfit integrity'],
+  '開始時のHP：{hp} / {max}': ['初始生命值：{hp} / {max}', 'Starting HP: {hp} / {max}'],
+  '初期設定に戻す': ['恢复默认值', 'Restore defaults'],
   '無効な項目：{field}': ['无效字段：{field}', 'Invalid field: {field}'],
   'この Mod にはエンジン「{required}」が必要です。現在のエンジン：「{current}」。': ['此 Mod 需要引擎「{required}」。当前引擎为「{current}」。', 'This mod requires engine “{required}”. The current engine is “{current}”.'],
   '画像ファイル「{path}」の形式が無効です。': ['图片「{path}」的格式无效。', 'The image “{path}” has an invalid format.'],

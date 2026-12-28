@@ -280,7 +280,7 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
 .battle-viewport {
   position: relative;
   height: 100dvh;
-  overflow: hidden;
+  overflow: clip;
   background: #090a09;
 }
 
@@ -290,7 +290,7 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   left: 50%;
   width: 1920px;
   height: 1080px;
-  overflow: hidden;
+  overflow: clip;
   color: #f0e8da;
   background: #111611;
   font-family: "SiR Card", "Yu Gothic", sans-serif;
@@ -409,12 +409,12 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
 }
 .enemy-unit.defeated { visibility: hidden; }
 .enemy-sprite-fit { width: 100%; height: 100%; object-fit: contain; }
-.enemy-unit.acting.intent-damage .enemy-sprite { animation: enemyAttack 1050ms both; }
-.enemy-unit.acting:not(.intent-damage) .intent { filter: brightness(1.35); }
-@keyframes enemyAttack {
-  0%, 62% { animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  38%, 62% { transform: translate(calc(-50% + 100px), -50%) scale(var(--sprite-scale, .7)); }
+.enemy-unit[data-attack-phase] .enemy-sprite { transition: transform 400ms cubic-bezier(.2, .7, .3, 1); }
+.enemy-unit[data-attack-phase="advance"] .enemy-sprite {
+  transform: translate(calc(-50% + 100px), -50%) scale(var(--sprite-scale, .7));
 }
+.enemy-unit[data-attack-phase="return"] .enemy-sprite { transition-delay: 250ms; }
+.enemy-unit.acting:not(.intent-damage) .intent { filter: brightness(1.35); }
 .intent {
   position: absolute;
   z-index: 2;
@@ -618,6 +618,43 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
 .hand-card:not(.playable) { cursor: default; }
 .hand-card:not(.playable) .card-visual { filter: brightness(.72); }
 .hand-card.held { opacity: 0; }
+.discard-chooser { display: contents; }
+.discard-chooser.active {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: #080a0980;
+  outline: none;
+}
+.discard-chooser.active .hand-card { cursor: pointer; }
+.discard-chooser.active .hand-card:disabled { cursor: default; }
+.discard-chooser .hand-card.discard-selected {
+  position: absolute;
+  top: -508px;
+  left: calc(50% + var(--selected-x));
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+.discard-chooser .hand-card.discard-selected .card-visual { transform: scale(1.67); }
+.discard-chooser .hand-card.discard-selected .hand-tooltip-anchor { display: none; }
+.discard-confirm {
+  position: absolute;
+  top: 568px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  min-width: 210px;
+  padding: 8px 24px;
+  border: 1px solid #e8dbc6;
+  border-radius: 5px;
+  background: #e8dbc6;
+  color: #24221a;
+  font: inherit;
+  font-size: 32px;
+}
+.discard-confirm:disabled { border-color: transparent; background: transparent; color: #e8dbc6; cursor: default; }
+.discard-confirm:focus-visible { outline: 3px solid #fff1cc; outline-offset: 4px; }
 .hand:not(.hand-dragging):has(.hand-card:is(:hover, :focus-visible) .hand-card-tooltip) { z-index: 32; }
 .hand-tooltip-anchor {
   position: absolute;
@@ -682,7 +719,36 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   pointer-events: none;
 }
 .card-exit.discarded { animation: playedCardDiscard 860ms both; }
+.card-exit.selected-discard {
+  transform: translate(-50%, -50%) scale(1.67);
+  animation: handDiscard 400ms cubic-bezier(.1, .55, .22, 1) both;
+}
+.pile-addition-animation {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  pointer-events: none;
+}
+.pile-addition-card {
+  position: absolute;
+  left: var(--preview-x);
+  top: 400px;
+  transform: translate(-50%, -50%) scale(1.67);
+  animation: revealPileAddition 200ms ease-out backwards,
+    storePileAddition var(--flight-duration) cubic-bezier(.1, .55, .22, 1) var(--flight-delay) forwards;
+}
+@keyframes revealPileAddition { from { opacity: 0; left: 960px; } }
+@keyframes storePileAddition { to { left: var(--pile-x); top: 1150px; } }
+@media (prefers-reduced-motion: reduce) {
+  .pile-addition-animation { display: none; }
+}
 .card-exit.exhausted { animation: playedCardExhaust 1240ms both; }
+.card-exit.hand-exhaust {
+  --exhaust-cue: 0ms;
+  transform: translate(-50%, -50%) scale(1.56);
+  animation: handExhaust 800ms var(--exit-delay) both;
+}
+@keyframes handExhaust { to { opacity: 0; } }
 .hand-discard { animation: handDiscard 400ms cubic-bezier(.1, .55, .22, 1) both; }
 @keyframes playedCardDiscard {
   0% { animation-timing-function: cubic-bezier(.1, .55, .22, 1); }
@@ -698,14 +764,14 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   0% { animation-timing-function: cubic-bezier(.1, .55, .22, 1); }
   16.13%, 100% { left: 960px; top: 300px; }
 }
-.card-exit.exhausted .card-visual { animation: hideExhaustCard 1ms 493ms steps(1, end) forwards; }
+.card-exit.exhausted .card-visual { animation: hideExhaustCard 1ms calc(var(--exit-delay) + var(--exhaust-cue, 460ms) + 33ms) steps(1, end) forwards; }
 @keyframes hideExhaustCard { to { visibility: hidden; } }
 
 .exhaust-flash {
   position: absolute;
   inset: 0;
   visibility: hidden;
-  animation: revealExhaustFlash 1ms 460ms steps(1, end) forwards;
+  animation: revealExhaustFlash 1ms calc(var(--exit-delay) + var(--exhaust-cue, 460ms)) steps(1, end) forwards;
 }
 @keyframes revealExhaustFlash { to { visibility: visible; } }
 .exhaust-flash::before {
@@ -714,7 +780,7 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   inset: 1px;
   border: 2px solid #f6feff;
   border-radius: 14px;
-  animation: exhaustCore 400ms 460ms both;
+  animation: exhaustCore 400ms calc(var(--exit-delay) + var(--exhaust-cue, 460ms)) both;
 }
 @keyframes exhaustCore {
   0% { background: #ffffff80; box-shadow: 0 0 12px #e3faff; }
@@ -731,7 +797,7 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   border: 1px solid white;
   border-radius: 2px;
   box-shadow: 0 0 5px 1px #b0e9ff, inset 0 0 3px #d3f5ff;
-  animation: exhaustSpark 620ms calc(493ms + var(--spark-delay)) both;
+  animation: exhaustSpark 620ms calc(var(--exit-delay) + var(--exhaust-cue, 460ms) + 33ms + var(--spark-delay)) both;
 }
 @keyframes exhaustSpark {
   from { opacity: 0; transform: translate(calc(var(--spark-x) / 2.08), calc(var(--spark-y) / 2.08)) scale(.65); }
@@ -743,7 +809,7 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
 }
 @media (prefers-reduced-motion: reduce) {
   .card-exit.discarded, .card-exit.exhausted, .hand-discard { animation: none; }
-  .card-exit.discarded, .card-exit.exhausted { animation: reducedCardExit 250ms both; }
+  .card-exit.discarded, .card-exit.exhausted { animation: reducedCardExit 250ms var(--exit-delay) both; }
   .hand-discard { visibility: hidden; }
   .exhaust-flash { display: none; }
   @keyframes reducedCardExit {
@@ -928,6 +994,39 @@ html[lang="zh-Hans"] .card-visual :is(h4, p) {
   .encounter-roster li { grid-template-columns: minmax(0, 1fr) 56px 65px; gap: 6px; font-size: 13px; }
 }
 .mod-workspace { width: min(960px, calc(100% - 48px)); margin: 40px auto; color: #dfd5c1; }
+.player-setup { width: min(600px, calc(100% - 48px)); }
+.player-setup-fields {
+  display: grid;
+  gap: 22px;
+  padding: clamp(16px, 4vw, 32px);
+  border: 1px solid #4b493e;
+  background: #191c17;
+}
+.player-setup-stat { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(0, 2fr); gap: 16px; }
+.player-setup-stat label { display: grid; gap: 8px; }
+.player-setup-stat input[type="number"] {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid #55594d;
+  background: #111611;
+  color: inherit;
+  font: inherit;
+}
+.player-setup-slider-label { display: flex; justify-content: space-between; gap: 6px; }
+.player-setup-slider-label b { color: #e4c997; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.player-setup-stat input[type="range"] { width: 100%; min-width: 0; height: 40px; margin: 0; accent-color: #c7a873; cursor: pointer; }
+@media (max-width: 480px) {
+  .player-setup-stat { grid-template-columns: 1fr; }
+}
+.player-setup fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.player-setup legend { margin-bottom: 8px; }
+.player-setup-integrity { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.player-setup-integrity label { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 2px; border: 1px solid #55594d; cursor: pointer; }
+.player-setup-integrity label:has(:checked) { border-color: #c7a873; background: #30291d; }
+.player-setup-integrity input { accent-color: #c7a873; margin: 0; }
+.player-setup-preview { display: flex; flex-wrap: wrap; gap: 8px 20px; min-height: 1.4em; color: #e4c997; font-variant-numeric: tabular-nums; }
+.player-setup-actions { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .mod-toolbar { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .mod-status { min-height: 1.5em; color: #dcc18d; }
 .mod-list { list-style: none; padding: 0; display: grid; gap: 10px; }

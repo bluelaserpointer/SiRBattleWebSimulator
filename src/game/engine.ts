@@ -1,5 +1,7 @@
 import { BATTLE_ONLY_CARDS, CARDS } from '../data/catalog.generated'
 import { localize } from '../data/localization'
+import { getStartingHp, getStartingLust, normalizePlayerSetup, PLAYER_SETUP_DEFAULTS } from './playerSetup'
+import type { PlayerSetup } from './playerSetup'
 import type { Locale } from './types'
 import { runRules } from './modRules'
 import type { RuleStep } from './modRules'
@@ -16,6 +18,7 @@ import type {
   EnemyDefinition,
   EnemyState,
   ModTrinketDefinition,
+  PileAddition,
   TrinketEvent,
   TrinketId,
 } from './types'
@@ -24,11 +27,11 @@ const LUST_TAKEN_BY_INTEGRITY = [1.5, 1.25, 1.25, 1]
 const LUST_DEALT_BY_STATE = [1, 1.25, 1.5, 1.5]
 
 export const PLAYER_DEFAULTS = {
-  integrity: 3 as const,
-  hp: 40,
-  maxHp: 40,
+  integrity: PLAYER_SETUP_DEFAULTS.integrity,
+  hp: PLAYER_SETUP_DEFAULTS.maxHp,
+  maxHp: PLAYER_SETUP_DEFAULTS.maxHp,
   lust: 0,
-  maxLust: 80,
+  maxLust: PLAYER_SETUP_DEFAULTS.maxLust,
   block: 0,
   mana: 3,
   maxMana: 3,
@@ -96,17 +99,64 @@ function getChantAmount(card: CardDefinition, player: BattlePlayer) {
   return amount
 }
 
-export function getBattleCardDetail(card: CardDefinition, state: BattleState) {
-  if (card.effect.kind !== 'chant' || card.effect.chantEffect === 'trait') return card.detail
-  const amount = getChantAmount(card, state.player)
-  if (card.effect.chantEffect === 'damage-all') return card.detail.replace(/\d+(?=\s*(?:ダメージ|伤害|damage))/i, String(amount))
-  const immediate = card.effect.immediateBlock
-  let hasImmediateBlock = false
-  return card.detail.replace(/\d+(?=\s*(?:ブロック|护甲|block))/gi, () => {
-    if (immediate === undefined || hasImmediateBlock) return String(amount)
-    hasImmediateBlock = true
-    return String(modifyBlock(immediate, state.player.traits))
-  })
+const DAMAGE_NUMBER = /\d+(?=(?:\[\/color\])?\s*(?:点\s*)?(?:ダメージ|伤害|damage))/i
+const BLOCK_NUMBER = /\d+(?=(?:\[\/color\])?\s*(?:の|点)?\s*(?:ブロック|护甲|block|armor))/gi
+const LUST_NUMBER = /\d+(?=(?:\[\/color\])?\s*(?:の|点)?\s*(?:淫欲|欲望|lust))/gi
+
+function attackDamage(card: CardDefinition, amount: number, player: BattlePlayer, enemy?: EnemyState) {
+  const dealt = damageDealt(amount, player.traits)
+  if (!enemy) return dealt
+  const { attackBonus, bonusRate, condition, multiplier } = card.effect
+  const bonus = attackBonus === 'guarded' ? enemy.block > 0
+    : attackBonus === 'attacking' && getEnemyIntent(enemy, player).kind === 'damage'
+  const conditional = condition && enemy.traits[condition] ? multiplier ?? 1 : 1
+  return damageTaken(Math.floor(dealt * conditional * (bonus ? 1 + (bonusRate ?? 0) / 100 : 1)), enemy.traits)
+}
+
+export function getBattleCardDetail(card: CardDefinition, state: BattleState, target?: EnemyState) {
+  const { detail, effect } = card
+  const { player } = state
+  switch (effect.kind) {
+    case 'chant': {
+      const amount = getChantAmount(card, player)
+      if (effect.chantEffect === 'damage-all') return detail.replace(DAMAGE_NUMBER, String(amount))
+      if (effect.chantEffect !== 'block') return detail
+      const values = effect.immediateBlock === undefined ? [amount] : [modifyBlock(effect.immediateBlock, player.traits), amount]
+      return detail.replace(BLOCK_NUMBER, (number) => String(values.shift() ?? number))
+    }
+    case 'damage':
+    case 'damage-all':
+    case 'damage-times':
+    case 'damage-discard':
+    case 'damage-lust-reduce':
+    case 'damage-block': {
+      const damage = detail.replace(DAMAGE_NUMBER, String(attackDamage(card, effect.amount, player, target)))
+      return effect.block === undefined ? damage : damage.replace(BLOCK_NUMBER, String(modifyBlock(effect.block, player.traits)))
+    }
+    case 'block-damage': {
+      const amount = attackDamage(card, player.block, player, target)
+      return `${detail}\n${{ ja: `現在のダメージ：${amount}`, zh: `当前伤害：${amount}`, en: `Current damage: ${amount}` }[state.locale]}`
+    }
+    case 'block':
+    case 'discard-all-block':
+      return detail.replace(BLOCK_NUMBER, String(modifyBlock(effect.amount, player.traits)))
+    case 'choose-discard':
+      return effect.block === undefined ? detail : detail.replace(BLOCK_NUMBER, String(modifyBlock(effect.block, player.traits)))
+    case 'lust': {
+      const amount = playerLustDealt(player, effect.amount)
+      return detail.replace(LUST_NUMBER, String(target ? enemyLustTaken(target, amount) : amount))
+    }
+    case 'actuator': {
+      const outgoing = playerLustDealt(player, effect.amount)
+      const values = [
+        player.traits.post_nut_clarity ? 0 : modifyLustTaken(effect.selfLust ?? 0, player),
+        !target ? outgoing : target.id === 'control_pillar' ? enemyLustTaken(target, outgoing) : 0,
+      ]
+      return detail.replace(LUST_NUMBER, (number) => String(values.shift() ?? number))
+    }
+    default:
+      return detail
+  }
 }
 
 export const canPlayCard = (card: CardInstance, state: BattleState) =>
@@ -124,10 +174,17 @@ function makeRopeVariants(previousId: number, variants: number[], locale: Locale
   })
 }
 
+function recordPileAddition(state: BattleState, pile: PileAddition['pile'], cards: CardInstance[]): BattleState {
+  if (!cards.length) return state
+  const additions = state.pileAdditions ?? []
+  return { ...state, pileAdditions: [...additions.slice(-63), { id: (additions.at(-1)?.id ?? 0) + 1, pile, cards }] }
+}
+
 function takeDrawCards(state: BattleState, amount: number, random: () => number) {
   let drawPile = [...state.drawPile]
   let discardPile = [...state.discardPile]
   let generatedEnemyCards = state.generatedEnemyCards ?? 0
+  let next = state
   const cards: CardInstance[] = []
   for (let count = 0; count < amount; count += 1) {
     if (!drawPile.length) {
@@ -135,11 +192,12 @@ function takeDrawCards(state: BattleState, amount: number, random: () => number)
       drawPile = shuffle(discardPile, random)
       discardPile = state.enemies.some((enemy) => !isDefeated(enemy) && enemy.traits.twisted_rope)
         ? makeRopeVariants(generatedEnemyCards++, [Math.floor(random() * 3)], state.locale) : []
+      next = recordPileAddition(next, 'discardPile', discardPile)
     }
     const card = drawPile.shift()
     if (card) cards.push(card)
   }
-  return { cards, state: { ...state, drawPile, discardPile, generatedEnemyCards } }
+  return { cards, state: { ...next, drawPile, discardPile, generatedEnemyCards } }
 }
 
 const drawIntoHand = (state: BattleState, amount: number, random: () => number, onDamage?: (hit: DamageHit) => void): BattleState => {
@@ -266,7 +324,9 @@ export const createBattle = (
   trinkets: readonly TrinketId[] = [],
   modTrinkets: readonly ModTrinketDefinition[] = [],
   locale: Locale = 'ja',
+  playerSetup: PlayerSetup = PLAYER_SETUP_DEFAULTS,
 ): BattleState => {
+  const { maxHp, hpPercent, maxLust, lustPercent, integrity } = normalizePlayerSetup(playerSetup)
   const enemies = encounter.enemies.map((enemy, index) => instantiateEnemy(enemy, index, random))
   const state: BattleState = {
     locale,
@@ -274,7 +334,15 @@ export const createBattle = (
     encounterDialogue: encounter.dialogue,
     trinkets: [...trinkets, ...modTrinkets.map(({ id }) => id)],
     modTrinkets,
-    player: { ...PLAYER_DEFAULTS, traits: { ...encounter.initialPlayerTraits } },
+    player: {
+      ...PLAYER_DEFAULTS,
+      maxHp,
+      hp: getStartingHp(maxHp, hpPercent),
+      maxLust,
+      lust: getStartingLust(maxLust, lustPercent),
+      integrity,
+      traits: { ...encounter.initialPlayerTraits },
+    },
     enemies,
     drawPile: shuffle(deck.map((card) => localize<CardInstance>(card, locale)), random),
     hand: [],
@@ -300,6 +368,7 @@ export const createBattle = (
   const opening = finishBattle(drawIntoHand(started, started.player.traits.asleep ? 0 : 5, random))
   if (opening.status === 'active' && trinkets.includes('coin_of_misfortune') && opening.hand.length) {
     opening.choice = { kind: 'discard', count: 1, candidates: opening.hand }
+    if (opening.hand.length === 1) return chooseBattleCards(opening, [opening.hand[0].uid], random)
   }
   return opening
 }
@@ -409,12 +478,7 @@ export const playCard = (
 
   let hitsThroughBlock = 0
   const damage = (enemy: EnemyState, amount: number, times: number) => {
-    const dealt = damageDealt(amount, next.player.traits)
-    const bonus = card.effect.attackBonus === 'guarded' ? enemy.block > 0
-      : card.effect.attackBonus === 'attacking' && getEnemyIntent(enemy, next.player).kind === 'damage'
-    const scaled = bonus ? Math.floor(dealt * (1 + (card.effect.bonusRate ?? 0) / 100)) : dealt
-    const incoming = damageTaken(scaled, enemy.traits)
-    return damageEnemy(enemy, incoming, times, onDamage, () => { hitsThroughBlock += 1 })
+    return damageEnemy(enemy, attackDamage(card, amount, next.player, enemy), times, onDamage, () => { hitsThroughBlock += 1 })
   }
   const applyDamage = (amount: number, times = 1) => {
     next = {
@@ -486,7 +550,7 @@ export const playCard = (
       next = gainPlayerLust({
         ...next,
         enemies: next.enemies.map((enemy) => enemy.instanceId === targetId && enemy.id === 'control_pillar'
-          ? applyLust(enemy, playerLustDealt(next.player, card.effect.amount)) : enemy),
+          ? applyLust(enemy, playerLustDealt(next.player, card.effect.amount), onDamage) : enemy),
       }, card.effect.selfLust ?? 0, random)
       break
     case 'howl': {
@@ -510,9 +574,7 @@ export const playCard = (
       }
       break
     case 'damage': {
-      const target = targets[0]
-      const hasCondition = card.effect.condition && target?.traits[card.effect.condition]
-      applyDamage(card.effect.amount * (hasCondition ? card.effect.multiplier || 1 : 1))
+      applyDamage(card.effect.amount)
       if (card.effect.trait) {
         next = {
           ...next,
@@ -528,7 +590,7 @@ export const playCard = (
       break
     case 'damage-block':
       applyDamage(card.effect.amount)
-      next = { ...next, player: { ...next.player, block: next.player.block + (card.effect.block || 0) } }
+      next = { ...next, player: { ...next.player, block: next.player.block + modifyBlock(card.effect.block ?? 0, next.player.traits) } }
       break
     case 'block':
       next = { ...next, player: { ...next.player, block: next.player.block + modifyBlock(card.effect.amount, next.player.traits) } }
@@ -538,7 +600,7 @@ export const playCard = (
         ...next,
         enemies: next.enemies.map((enemy) => {
           if (!targets.some((target) => target.instanceId === enemy.instanceId)) return enemy
-          return applyLust(enemy, playerLustDealt(next.player, card.effect.amount))
+          return applyLust(enemy, playerLustDealt(next.player, card.effect.amount), onDamage)
         }),
         player: next.player.traits.plume
           ? { ...next.player, block: next.player.block + next.player.traits.plume }
@@ -592,9 +654,6 @@ export const playCard = (
       break
     case 'chant': {
       const amount = getChantAmount(card, next.player)
-      const targetIds = card.effect.chantEffect === 'damage-all'
-        ? next.enemies.filter((enemy) => !isDefeated(enemy)).map((enemy) => enemy.instanceId)
-        : []
       if (card.effect.immediateBlock) {
         next = {
           ...next,
@@ -607,7 +666,7 @@ export const playCard = (
       if (card.effect.immediateDraw) {
         next = drawIntoHand(next, card.effect.immediateDraw, random, onDamage)
       }
-      next = queueChant(next, card, amount, targetIds, random, onDamage, onInstantChant)
+      next = queueChant(next, card, amount, random, onDamage, onInstantChant)
       break
     }
     case 'draw':
@@ -630,7 +689,18 @@ export const playCard = (
 
   next = resolveEnemyDeaths({ ...next, log: { kind: 'played', name: card.name } })
   if (next.choice && next.status === 'active' && !next.enemies.every(isDefeated)) {
-    return { ...next, choice: { ...next.choice, playedCard: card, playedTargetId: targetId } }
+    // In the reference replay, Devotion is already in the discard pile during selection.
+    let pending: BattleState
+    if (card.id === 'devotion' && next.choice.kind === 'discard') {
+      pending = {
+        ...placePlayedCard(next, card),
+        choice: { ...next.choice, playedCard: card, playedTargetId: targetId, drawBeforeDiscardingSelection: true },
+      }
+    } else {
+      pending = { ...next, choice: { ...next.choice, playedCard: card, playedTargetId: targetId } }
+    }
+    return next.choice.kind === 'discard' && next.choice.count === next.choice.candidates.length
+      ? chooseBattleCards(pending, next.choice.candidates.map(({ uid }) => uid), random, onDamage) : pending
   }
   if (next.choice?.kind === 'draw') {
     next = { ...next, drawPile: shuffle([...next.drawPile, ...next.choice.candidates], random) }
@@ -743,7 +813,7 @@ function applyRuleEffects(
             return damageEnemy(enemy, damageTaken(damageDealt(amount, actor.traits), enemy.traits),
               1, onDamage, !sourceId ? onEnemyHealthLost : undefined)
           case 'lust':
-            return applyLust(enemy, sourceId ? Math.max(0, amount + (actor.traits.charisma ?? 0)) : playerLustDealt(next.player, amount))
+            return applyLust(enemy, sourceId ? Math.max(0, amount + (actor.traits.charisma ?? 0)) : playerLustDealt(next.player, amount), onDamage)
           case 'block': return { ...enemy, block: enemy.block + modifyBlock(amount, enemy.traits) }
           case 'heal': return { ...enemy, hp: Math.min(enemy.maxHp, enemy.hp + amount) }
           case 'trait': return step.trait && amount ? { ...enemy, traits: addTrait(enemy.traits, step.trait, amount) } : enemy
@@ -778,19 +848,19 @@ function applyPlayerLust(state: BattleState, amount: number, random: () => numbe
   const afterglow = BATTLE_ONLY_CARDS.find((card) => card.id === 'afterglow')
   const existing = [...state.hand, ...state.drawPile, ...state.discardPile, ...state.exhaustPile, ...(state.choice?.candidates ?? [])]
   const ids = new Set(existing.map((card) => card.uid))
-  const drawPile = [...state.drawPile]
+  const generated: CardInstance[] = []
   if (afterglow) {
     let index = 0
     for (let count = 0; count < 2; count += 1) {
       while (ids.has(`afterglow-${index}`)) index += 1
-      drawPile.push({ ...localize<CardDefinition>(afterglow, state.locale), uid: `afterglow-${index++}` })
+      generated.push({ ...localize<CardDefinition>(afterglow, state.locale), uid: `afterglow-${index++}` })
     }
   }
   return {
-    ...state,
+    ...recordPileAddition(state, 'drawPile', generated),
     player: { ...state.player, lust: 0 },
     chanting: state.player.traits.surecast ? state.chanting : [],
-    drawPile: afterglow ? shuffle(drawPile, random) : drawPile,
+    drawPile: generated.length ? shuffle([...state.drawPile, ...generated], random) : state.drawPile,
   }
 }
 
@@ -814,15 +884,18 @@ function resolveDiscardChoice(
   choice: Extract<CardChoice, { kind: 'discard' }>,
   selected: CardInstance[],
   random: () => number,
+  onDamage?: (hit: DamageHit) => void,
 ): BattleState {
   const ids = new Set(selected.map((card) => card.uid))
   const next = {
     ...state,
     hand: state.hand.filter((card) => !ids.has(card.uid)),
-    discardPile: [...state.discardPile, ...selected],
+    // Effect-driven discards do not invoke the end-of-turn Self-destruct rule.
+    discardPile: choice.drawBeforeDiscardingSelection ? state.discardPile : [...state.discardPile, ...selected],
     player: { ...state.player, block: state.player.block + (choice.block === undefined ? 0 : choice.blockAlreadyModified ? choice.block : modifyBlock(choice.block, state.player.traits)) },
   }
-  return choice.draw ? drawIntoHand(next, choice.draw, random) : next
+  const drawn = choice.draw ? drawIntoHand(next, choice.draw, random, onDamage) : next
+  return choice.drawBeforeDiscardingSelection ? { ...drawn, discardPile: [...drawn.discardPile, ...selected] } : drawn
 }
 
 export function chooseBattleCards(state: BattleState, ids: string[], random: () => number = Math.random, onDamage?: (hit: DamageHit) => void): BattleState {
@@ -836,11 +909,12 @@ export function chooseBattleCards(state: BattleState, ids: string[], random: () 
     const afterPlay = choice.playedCard
       ? advanceObsession(dispatchTrinkets(resolved, state, 'card-played', random, { card: choice.playedCard, targetId: choice.playedTargetId, onDamage }))
       : resolved
-    return finishBattle(placePlayedCard(afterPlay, choice.playedCard))
+    return finishBattle(choice.kind === 'discard' && choice.drawBeforeDiscardingSelection
+      ? afterPlay : placePlayedCard(afterPlay, choice.playedCard))
   }
   switch (choice.kind) {
     case 'discard':
-      return finish(resolveDiscardChoice(next, choice, selected, random))
+      return finish(resolveDiscardChoice(next, choice, selected, random, onDamage))
     case 'free':
       return finish({ ...next, hand: state.hand.map((card) => ids.includes(card.uid) ? { ...card, turnCost: 0 } : card) })
     case 'draw': {
@@ -910,15 +984,14 @@ function enemyLustTaken(enemy: EnemyState, amount: number) {
   return enemy.traits.unicorn_purity ? Math.min(1, amount) : amount
 }
 
-const applyLust = (enemy: EnemyState, amount: number): EnemyState => {
+const applyLust = (enemy: EnemyState, amount: number, onDamage?: (hit: DamageHit) => void): EnemyState => {
   if (Object.hasOwn(enemy.traits, 'obsession')) return damageEnemy(enemy, amount, 1)
   if (enemy.traits.post_nut_clarity) return enemy
   const lust = enemy.lust + enemyLustTaken(enemy, amount)
   if (lust < enemy.maxLust) return { ...enemy, lust }
-  if (enemy.traits.apparition) return { ...enemy, hp: 0, lust: 0 }
   const traits = enemy.actionPattern === 'riflebird' && enemy.traits.soar
     ? reduceTrait(enemy.traits, 'soar', enemy.traits.soar) : enemy.traits
-  return {
+  const resolved = {
     ...enemy,
     lust: 0,
     block: enemy.actionPattern === 'control-pillar' ? 0 : enemy.block,
@@ -928,6 +1001,8 @@ const applyLust = (enemy: EnemyState, amount: number): EnemyState => {
       post_nut_clarity: 3,
     },
   }
+  // Apparition's climax damage bypasses damage modifiers, including its usual 1-damage cap.
+  return traits.apparition ? damageEnemy(resolved, 999, 1, onDamage) : resolved
 }
 
 const setPolarity = (state: BattleState, polarity: number): BattleState => {
@@ -946,7 +1021,6 @@ const queueChant = (
   state: BattleState,
   card: CardDefinition,
   amount: number,
-  targetIds: string[],
   random: () => number,
   onDamage?: (hit: DamageHit) => void,
   onInstantChant?: (card: CardDefinition) => void,
@@ -960,12 +1034,12 @@ const queueChant = (
   }
   const opposite = isOppositePolarity(card, state.player)
   if (!opposite && !state.player.traits.swiftcast) {
-    return { ...state, chanting: [...state.chanting, { card: chant, targetIds }] }
+    return { ...state, chanting: [...state.chanting, { card: chant }] }
   }
   const next = opposite ? state : {
     ...state, player: { ...state.player, traits: reduceTrait(state.player.traits, 'swiftcast') },
   }
-  const resolved = resolveSingleChant(next, chant, targetIds, random, onDamage)
+  const resolved = resolveSingleChant(next, chant, random, onDamage)
   onInstantChant?.(chant)
   return resolved
 }
@@ -973,7 +1047,6 @@ const queueChant = (
 const resolveSingleChant = (
   state: BattleState,
   card: CardDefinition,
-  targetIds: string[],
   random: () => number,
   onDamage?: (hit: DamageHit) => void,
 ): BattleState => {
@@ -981,7 +1054,8 @@ const resolveSingleChant = (
   if (source === 'damage-all') {
     let hits = 0
     const enemies = state.enemies.map((enemy) => {
-      if (isDefeated(enemy) || !targetIds.includes(enemy.instanceId)) return enemy
+      // The completed spell selects all enemies present when it is played.
+      if (isDefeated(enemy)) return enemy
       const amount = damageTaken(card.effect.amount, enemy.traits)
       return damageEnemy(enemy, amount, 1, onDamage, () => { hits += 1 })
     })
@@ -1004,7 +1078,13 @@ const resolveSingleChant = (
   }
 }
 
-type TurnStep = { state: BattleState; enemy?: EnemyState; chant?: { card: CardDefinition; before: BattleState }; hits: DamageHit[] }
+type TurnStep = {
+  state: BattleState
+  enemy?: EnemyState
+  strike?: { first: boolean; fullyBlocked: boolean; intervalMs: number }
+  chant?: { card: CardDefinition; before: BattleState }
+  hits: DamageHit[]
+}
 
 export function* endTurnSteps(
   state: BattleState,
@@ -1016,12 +1096,12 @@ export function* endTurnSteps(
   const hand = state.hand.map(resetCost).map((card) => slimed && card.id === 'slimed' ? { ...card, retain: true } : card)
   let next: BattleState = {
     ...state,
-    hand: hand.filter((card) => card.retain && !card.selfDestruct),
+    hand: hand.filter((card) => card.retain),
     drawPile: state.drawPile.map(resetCost),
     discardPile: [...state.discardPile.map(resetCost), ...hand.filter((card) => !card.retain && !card.selfDestruct)],
   }
   for (const card of hand) {
-    if (card.selfDestruct) next = exhaustCard(next, card)
+    if (card.selfDestruct && !card.retain) next = exhaustCard(next, card)
   }
 
   next = {
@@ -1104,34 +1184,44 @@ export function* endTurnSteps(
         break
       case 'damage': {
         const incoming = intent.value
-        let healthHits = 0
-        for (let hit = 0; hit < (intent.hits ?? 1) && player.hp > 0; hit += 1) {
+        const count = intent.hits ?? 1
+        for (let hit = 0; hit < count && player.hp > 0; hit += 1) {
+          const strikeHits: DamageHit[] = [{ target: { kind: 'player' }, amount: incoming }]
           const blocked = Math.min(player.block, incoming)
-          player.block -= blocked
-          player.hp = Math.max(0, player.hp - (incoming - blocked))
-          if (incoming > blocked) healthHits += 1
-          hits.push({ target: { kind: 'player' }, amount: incoming })
+          const fullyBlocked = incoming <= blocked
+          let reactionMs = 0
+          player = { ...player, block: player.block - blocked, hp: Math.max(0, player.hp - (incoming - blocked)) }
+          if (fullyBlocked && enemy.traits.stressed) {
+            next = { ...next, enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId
+              ? { ...target, traits: addTrait(target.traits, 'prostration', 2) } : target) }
+          }
+          if (!fullyBlocked) {
+            if (player.traits.asleep) player.traits = reduceTrait(player.traits, 'asleep', player.traits.asleep)
+            if (intent.stripsOutfit) player.integrity = Math.max(0, player.integrity - 1) as BattlePlayer['integrity']
+            if (!player.traits.surecast) next = { ...next, chanting: [] }
+            if (player.traits.escape) player.traits = reduceTrait(player.traits, 'escape')
+            if (player.traits.piteous) {
+              const lust = playerLustDealt(player, player.traits.piteous)
+              next = { ...next, enemies: next.enemies.map((target) => isDefeated(target) || target.traits.post_nut_clarity
+                ? target : { ...target, lust: target.lust + enemyLustTaken(target, lust) }) }
+              reactionMs += 200 // The triggered Lust action runs before the next strike.
+            }
+            if (enemy.traits.bloodthirsty) {
+              next = { ...next, enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId
+                ? applyLust({ ...target, traits: addTrait(target.traits, 'strength', 2) }, 10, (hit) => strikeHits.push(hit)) : target) }
+              reactionMs += 400 // Bloodthirst queues a Strength action and a Lust action.
+            }
+          }
+          next = resolveEnemyDeaths({ ...next, player })
+          yield {
+            state: next, enemy: { ...enemy, intent },
+            strike: { first: hit === 0, fullyBlocked, intervalMs: count > 1 ? (intent.hitIntervalMs ?? 400) + reactionMs : 0 },
+            hits: strikeHits,
+          }
+          if (next.enemies.every(isDefeated)) break
         }
         if (intent.playerTrait && player.hp > 0) {
-          player.traits = addTrait(player.traits, intent.playerTrait.id, intent.playerTrait.stacks)
-        }
-        if (enemy.traits.stressed && player.hp === next.player.hp) {
-          next = {
-            ...next,
-            enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId
-              ? { ...target, traits: addTrait(target.traits, 'prostration', 2) } : target),
-          }
-        }
-        if (player.hp < next.player.hp) {
-          if (player.traits.asleep) player.traits = reduceTrait(player.traits, 'asleep', player.traits.asleep)
-          if (intent.stripsOutfit) player.integrity = (Math.max(0, player.integrity - 1)) as BattlePlayer['integrity']
-          if (!player.traits.surecast) next = { ...next, chanting: [] }
-          if (player.traits.escape) player.traits = reduceTrait(player.traits, 'escape')
-          if (player.traits.piteous) {
-            const lust = playerLustDealt(player, player.traits.piteous)
-            next = { ...next, enemies: next.enemies.map((enemy) => isDefeated(enemy) || enemy.traits.post_nut_clarity
-              ? enemy : { ...enemy, lust: enemy.lust + enemyLustTaken(enemy, lust) }) }
-          }
+          player = { ...player, traits: addTrait(player.traits, intent.playerTrait.id, intent.playerTrait.stacks) }
         }
         if (intent.nextAllyBlock) {
           const allies = next.enemies.filter((target) => !isDefeated(target))
@@ -1143,27 +1233,20 @@ export function* endTurnSteps(
               ? { ...target, block: target.block + block } : target) }
           }
         }
-        if (healthHits && enemy.traits.bloodthirsty) {
-          next = { ...next, enemies: next.enemies.map((target) => {
-            if (target.instanceId !== enemy.instanceId) return target
-            let updated = { ...target, traits: addTrait(target.traits, 'strength', healthHits * 2) }
-            for (let hit = 0; hit < healthHits; hit += 1) updated = applyLust(updated, 10)
-            return updated
-          }) }
-        }
         break
       }
       case 'lust':
         if (intent.selfLust) {
           next = { ...next, enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId
-            ? applyLust(target, intent.value + (target.traits.charisma || 0)) : target) }
+            ? applyLust(target, intent.value + (target.traits.charisma || 0), (hit) => hits.push(hit)) : target) }
           break
         }
         if (intent.playerHeal) player.hp = Math.min(player.maxHp, player.hp + intent.playerHeal)
         if (intent.lustToActor) {
           const [min, max] = intent.lustToActor
           const amount = min + Math.floor(random() * (max - min + 1))
-          next = { ...next, enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId ? applyLust(target, amount) : target) }
+          next = { ...next, enemies: next.enemies.map((target) => target.instanceId === enemy.instanceId
+            ? applyLust(target, amount, (hit) => hits.push(hit)) : target) }
         }
         next = applyPlayerLust({ ...next, player }, intent.value, random)
         player = next.player
@@ -1205,7 +1288,7 @@ export function* endTurnSteps(
           next = { ...next, enemies: [...spawned.reverse(), ...next.enemies] }
         } else if (intent.ropeVariants) {
           const generated = makeRopeVariants(next.generatedEnemyCards ?? 0, [0, 1, 2], next.locale)
-          next = { ...next, drawPile: shuffle([...next.drawPile, ...generated], random),
+          next = { ...recordPileAddition(next, 'drawPile', generated), drawPile: shuffle([...next.drawPile, ...generated], random),
             generatedEnemyCards: (next.generatedEnemyCards ?? 0) + generated.length }
         } else if (intent.addCard) {
           if (intent.playerTrait) player.traits = addTrait(player.traits, intent.playerTrait.id, intent.playerTrait.stacks)
@@ -1217,11 +1300,13 @@ export function* endTurnSteps(
             const cards = Array.from({ length: count }, (_, index) => ({ ...definition, uid: `enemy-card-${previous + index + 1}` }))
             const pile = intent.addCard.pile === 'hand' && next.hand.length >= 6 ? 'discardPile' : intent.addCard.pile
             const contents = [...next[pile], ...cards]
+            if (pile !== 'hand') next = recordPileAddition(next, pile, cards)
             next = { ...next, [pile]: pile === 'drawPile' ? shuffle(contents, random) : contents, generatedEnemyCards: previous + count }
           }
           if (intent.teamLust) {
             const amount = intent.teamLust
-            next = { ...next, enemies: next.enemies.map((target) => isDefeated(target) ? target : applyLust(target, amount)) }
+            next = { ...next, enemies: next.enemies.map((target) => isDefeated(target)
+              ? target : applyLust(target, amount, (hit) => hits.push(hit))) }
           }
         } else if (intent.debuff && intent.playerTrait) {
           player.traits = addTrait(player.traits, intent.playerTrait.id, intent.playerTrait.stacks)
@@ -1350,7 +1435,7 @@ export function* endTurnSteps(
     const [chant, ...remaining] = next.chanting
     const before = next
     const hits: DamageHit[] = []
-    next = finishBattle(resolveSingleChant({ ...next, chanting: remaining }, chant.card, chant.targetIds, random, (hit) => hits.push(hit)))
+    next = finishBattle(resolveSingleChant({ ...next, chanting: remaining }, chant.card, random, (hit) => hits.push(hit)))
     yield { state: next, chant: { card: chant.card, before }, hits }
     if (next.status !== 'active') return next
   }
@@ -1375,7 +1460,7 @@ export function* endTurnSteps(
       }
       next = next.hand.length < 6
         ? { ...next, hand: [...next.hand, card] }
-        : { ...next, discardPile: [...next.discardPile, card] }
+        : { ...recordPileAddition(next, 'discardPile', [card]), discardPile: [...next.discardPile, card] }
     }
   }
   next = finishBattle(next)
@@ -1396,7 +1481,10 @@ export function* endTurnSteps(
   if (next.player.traits.vulnerable) next = { ...next, player: { ...next.player, traits: reduceTrait(next.player.traits, 'vulnerable') } }
   const ready = next.status === 'active'
     ? finishBattle(drawIntoHand(next, next.player.traits.asleep ? 0 : 5, random, (hit) => drawHits.push(hit))) : next
-  const result = { ...ready, player: { ...ready.player, traits: { ...ready.player.traits, bloodthirsty: 0 } } }
+  const result = Object.hasOwn(ready.player.traits, 'bloodthirsty') ? {
+    ...ready,
+    player: { ...ready.player, traits: reduceTrait(ready.player.traits, 'bloodthirsty', ready.player.traits.bloodthirsty) },
+  } : ready
   if (drawHits.length) yield { state: result, hits: drawHits }
   return result
 }
